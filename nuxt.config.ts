@@ -170,12 +170,28 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    smtp: {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      secure: process.env.SMTP_SECURE,
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+      contactFromName: process.env.CONTACT_FROM_NAME,
+      contactFromEmail: process.env.CONTACT_FROM_EMAIL,
+      contactToEmail: process.env.CONTACT_TO_EMAIL,
+    },
+    turnstile: {
+      secretKey: process.env.NUXT_TURNSTILE_SECRET_KEY,
+    },
     public: {
       siteUrl: SITE_URL,
       siteName: SITE_NAME,
       siteDescription: siteConfig.description,
       siteLogo: `${SITE_URL}/logo.png`,
       logLevel: process.env.NUXT_PUBLIC_LOG_LEVEL || 'log',
+      turnstile: {
+        siteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
+      },
     },
   },
 
@@ -522,17 +538,20 @@ export default defineNuxtConfig({
           '\'self\'',
           'https:',
           '\'unsafe-inline\'',
+          'https://challenges.cloudflare.com',
           'https://translate.google.com',
           'https://translate.googleapis.com',
           'https://www.gstatic.com',
         ],
         'connect-src': [
           '\'self\'',
+          'https://challenges.cloudflare.com',
           'https://translate.googleapis.com',
           'https://translate-pa.googleapis.com',
         ],
         'frame-src': [
           '\'self\'',
+          'https://challenges.cloudflare.com',
           'https://translate.google.com',
           'https://translate.googleapis.com',
         ],
@@ -580,5 +599,10 @@ export default defineNuxtConfig({
       repo: 'Nodewave-Blogging-Website',
       branch: 'main',
     },
+  },
+
+  turnstile: {
+    secretKey: process.env.NUXT_TURNSTILE_SECRET_KEY,
+    siteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
   },
 })

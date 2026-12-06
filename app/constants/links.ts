@@ -38,6 +38,11 @@ export const navLinks: Link[] = [
     to: '/search',
     icon: 'i-line-md-search',
   },
+  {
+    label: 'contact',
+    to: '/contact',
+    icon: 'i-lucide-mail',
+  },
 ]
 
 export const footerLinkGroups: FooterLinkGroup[] = [
@@ -58,6 +63,11 @@ export const footerLinkGroups: FooterLinkGroup[] = [
         label: 'Global Search',
         to: '/search',
         icon: 'i-line-md-search',
+      },
+      {
+        label: 'Contact',
+        to: '/contact',
+        icon: 'i-lucide-mail',
       },
     ],
   },
