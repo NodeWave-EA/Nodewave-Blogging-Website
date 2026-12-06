@@ -284,9 +284,6 @@ export default defineNuxtConfig({
         '@unhead/schema-org/vue',
         'unist-util-visit',
         '@comark/vue',
-        ...(IS_DEV
-          ? ['@vue/devtools-core', '@vue/devtools-kit']
-          : []),
       ],
     },
   },
