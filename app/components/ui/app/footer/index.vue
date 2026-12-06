@@ -64,7 +64,8 @@ function scrollToTop() {
                 variant="subtle"
                 color="neutral"
                 size="xs"
-                :href="link.to"
+                :to="link.to"
+                external
                 target="_blank"
                 rel="noopener noreferrer"
                 :icon="link.icon"
@@ -107,12 +108,15 @@ function scrollToTop() {
                 :key="`${group.title}-${link.label}`"
                 class="min-w-0"
               >
-                <a
-                  v-if="link.external"
-                  :href="link.label"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center gap-2 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-xs px-1 -ml-1 py-0.5"
+                <UButton
+                  variant="link"
+                  color="neutral"
+                  size="xs"
+                  :to="link.to"
+                  :external="link.external"
+                  :target="link.external ? '_blank' : undefined"
+                  :rel="link.external ? 'noopener noreferrer' : undefined"
+                  class="group font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center gap-2 max-w-full rounded-xs px-1 -ml-1 py-0.5"
                   @mouseenter="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
                   @mouseleave="clearDecryption(`footer-${group.title}-${link.label}`)"
                   @focus="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
@@ -128,31 +132,12 @@ function scrollToTop() {
                     {{ activeHoverText[`footer-${group.title}-${link.label}`] || link.label }}
                   </span>
                   <UIcon
+                    v-if="link.external"
                     name="i-lucide-arrow-up-right"
                     class="size-3 shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200"
                     aria-hidden="true"
                   />
-                </a>
-
-                <NuxtLink
-                  v-else
-                  :to="link.to"
-                  class="group font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center gap-2 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-xs px-1 -ml-1 py-0.5"
-                  @mouseenter="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
-                  @mouseleave="clearDecryption(`footer-${group.title}-${link.label}`)"
-                  @focus="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
-                  @blur="clearDecryption(`footer-${group.title}-${link.label}`)"
-                >
-                  <UIcon
-                    v-if="link.icon"
-                    :name="link.icon"
-                    class="size-3.5 shrink-0 text-neutral-400 dark:text-neutral-500 group-hover:text-primary-500 transition-colors"
-                    aria-hidden="true"
-                  />
-                  <span class="truncate">
-                    {{ activeHoverText[`footer-${group.title}-${link.label}`] || link.label }}
-                  </span>
-                </NuxtLink>
+                </UButton>
               </li>
             </ul>
           </div>
@@ -175,9 +160,12 @@ function scrollToTop() {
           </span>
         </div>
 
-        <button
+        <UButton
           type="button"
-          class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border border-(--app-border) bg-(--app-surface-subtle)/80 hover:bg-(--app-surface-hover) hover:border-primary-500/40 text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          variant="ghost"
+          color="neutral"
+          size="xs"
+          class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border border-(--app-border) bg-(--app-surface-subtle)/80 hover:bg-(--app-surface-hover) hover:border-primary-500/40 text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-all cursor-pointer shrink-0"
           aria-label="Scroll back to top of page"
           @click="scrollToTop"
         >
@@ -187,7 +175,7 @@ function scrollToTop() {
             class="size-3.5 group-hover:-translate-y-0.5 transition-transform duration-200"
             aria-hidden="true"
           />
-        </button>
+        </UButton>
       </div>
     </div>
   </UFooter>
