@@ -844,7 +844,7 @@ function clearSearch() {
                   >
                     <span class="line-clamp-1 max-w-40 sm:max-w-60">{{ titleSeg }}</span>
                     <UIcon
-                      v-if="+idx < blog.titles.length - 1"
+                      v-if="+idx < (blog.titles?.length ?? 0) - 1"
                       name="i-lucide-chevron-right"
                       class="w-2.5 h-2.5 text-neutral-400"
                       aria-hidden="true"

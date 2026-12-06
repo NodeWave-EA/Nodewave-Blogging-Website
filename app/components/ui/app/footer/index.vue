@@ -109,13 +109,13 @@ function scrollToTop() {
               >
                 <a
                   v-if="link.external"
-                  :href="link.to"
+                  :href="link.label"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="group font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center gap-2 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-xs px-1 -ml-1 py-0.5"
-                  @mouseenter="startDecryption(link.label, `footer-${group.title}-${link.label}`)"
+                  @mouseenter="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
                   @mouseleave="clearDecryption(`footer-${group.title}-${link.label}`)"
-                  @focus="startDecryption(link.label, `footer-${group.title}-${link.label}`)"
+                  @focus="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
                   @blur="clearDecryption(`footer-${group.title}-${link.label}`)"
                 >
                   <UIcon
@@ -138,9 +138,9 @@ function scrollToTop() {
                   v-else
                   :to="link.to"
                   class="group font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center gap-2 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-xs px-1 -ml-1 py-0.5"
-                  @mouseenter="startDecryption(link.label, `footer-${group.title}-${link.label}`)"
+                  @mouseenter="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
                   @mouseleave="clearDecryption(`footer-${group.title}-${link.label}`)"
-                  @focus="startDecryption(link.label, `footer-${group.title}-${link.label}`)"
+                  @focus="startDecryption(link.label || '', `footer-${group.title}-${link.label}`)"
                   @blur="clearDecryption(`footer-${group.title}-${link.label}`)"
                 >
                   <UIcon

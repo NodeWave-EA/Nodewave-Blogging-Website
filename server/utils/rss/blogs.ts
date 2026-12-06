@@ -1,12 +1,14 @@
 import { renderHtml } from '@comark/html'
-import { Feed } from 'feed'
 import { setResponseStatus } from 'h3'
 import { getAllBlogs } from '~~/server/utils/content'
 
 import {
   cleanRssHtml,
+  createRssFeed,
   getLatestBlogDate,
+  getSiteUrl,
   isCacheFresh,
+  normalizePath,
   renderFeedResponse,
   renderMiniMarkToHtml,
   sortBlogsByDateDesc,
@@ -46,10 +48,7 @@ function resolveCoverImageUrl(src: string | undefined, siteUrl: string): string 
     return undefined
   if (src.startsWith('http'))
     return src
-  const prefix = src.startsWith('/')
-    ? ''
-    : '/'
-  return `${siteUrl}${prefix}${src}`
+  return `${siteUrl}${normalizePath(src)}`
 }
 
 async function renderRawBodyHtml(body: unknown): Promise<string> {
@@ -62,11 +61,14 @@ async function renderRawBodyHtml(body: unknown): Promise<string> {
   if (Array.isArray(body)) {
     return renderMiniMarkToHtml(body)
   }
-  const bodyObj = body as { value?: unknown }
+  const bodyObj = body as { value?: unknown, children?: unknown }
   if (Array.isArray(bodyObj.value)) {
     return renderMiniMarkToHtml(bodyObj.value)
   }
-  return renderHtml(body as Parameters<typeof renderHtml>[0])
+  if (Array.isArray(bodyObj.children)) {
+    return renderMiniMarkToHtml(bodyObj.children)
+  }
+  return renderMiniMarkToHtml(body)
 }
 
 async function renderPostBodyHtml(post: BlogType, postUrl: string, siteUrl: string): Promise<string> {
@@ -94,10 +96,7 @@ async function renderPostBodyHtml(post: BlogType, postUrl: string, siteUrl: stri
 }
 
 async function createBlogFeedItem(post: BlogType, siteUrl: string) {
-  const postPath = post.path.startsWith('/')
-    ? post.path
-    : `/${post.path}`
-  const postUrl = `${siteUrl}${postPath}`
+  const postUrl = `${siteUrl}${normalizePath(post.path)}`
   const author = resolveAuthorInfo(post.author)
   const tags = Array.isArray(post.tags)
     ? (post.tags as BlogTag[])
@@ -131,8 +130,7 @@ export async function generateBlogRssFeed(
   event: H3Event,
   options: BlogFeedOptions,
 ): Promise<string> {
-  const config = useRuntimeConfig(event)
-  const siteUrl = (config.public.siteUrl).replace(/\/$/, '')
+  const siteUrl = getSiteUrl(event)
   const feedUrl = `${siteUrl}${options.feedPath}`
 
   const rawPosts = await getAllBlogs(event)
@@ -147,23 +145,15 @@ export async function generateBlogRssFeed(
     return ''
   }
 
-  const feed = new Feed({
+  const feed = createRssFeed({
     title: options.titleSuffix
       ? `NodeWave - ${options.titleSuffix}`
       : 'NodeWave - All Technical Articles',
     description: options.description || 'Master feed containing all technical articles, architecture notes, and development logs.',
-    id: feedUrl,
+    feedUrl,
     link: `${siteUrl}/`,
-    language: 'en',
-    favicon: `${siteUrl}/favicon.ico`,
-    image: `${siteUrl}/logo.png`,
-    copyright: `Copyright © ${new Date().getFullYear()} NodeWave. All rights reserved.`,
-    generator: 'Nodewave RSS Engine',
-    feedLinks: {
-      rss2: feedUrl,
-      atom: `${feedUrl}.atom`,
-      json: `${feedUrl}.json`,
-    },
+    siteUrl,
+    includeAlternateFeeds: true,
   })
 
   for (const post of posts) {

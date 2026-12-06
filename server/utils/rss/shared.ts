@@ -1,7 +1,7 @@
+import { Feed } from 'feed'
 import { getHeader, setHeaders } from 'h3'
 
 import type { FeedFormat, RelatedFeedLink } from './types'
-import type { Feed } from 'feed'
 import type { H3Event } from 'h3'
 import type { BlogType } from '~/types'
 
@@ -134,6 +134,107 @@ const STANDARD_HTML_TAGS = new Set([
   'video',
   'wbr',
 ])
+
+export type FeedInitOptions = {
+  title: string
+  description: string
+  feedUrl: string
+  link: string
+  siteUrl: string
+  includeAlternateFeeds?: boolean
+}
+
+export type TaxonomyIndexItemInput = {
+  slug: string
+  displayName: string
+  basePath: string
+  blogs: BlogType[]
+  siteUrl: string
+  summaryHtml: string
+  listHeading: string
+  description: string
+}
+
+/**
+ * Resolves the normalized public site URL from runtime config.
+ */
+export function getSiteUrl(event: H3Event): string {
+  const config = useRuntimeConfig(event)
+  return (config.public.siteUrl || '').replace(/\/$/, '')
+}
+
+/**
+ * Ensures a relative path starts with a single leading slash.
+ */
+export function normalizePath(path: string): string {
+  return path.startsWith('/')
+    ? path
+    : `/${path}`
+}
+
+/**
+ * Formats an article count label (e.g., "1 article", "4 articles").
+ */
+export function formatArticleCount(count: number): string {
+  return `${count} ${count === 1
+    ? 'article'
+    : 'articles'}`
+}
+
+/**
+ * Creates a standardized Feed instance for NodeWave endpoints.
+ */
+export function createRssFeed(options: FeedInitOptions): Feed {
+  const feedLinks: Record<string, string> = { rss2: options.feedUrl }
+  if (options.includeAlternateFeeds) {
+    feedLinks.atom = `${options.feedUrl}.atom`
+    feedLinks.json = `${options.feedUrl}.json`
+  }
+
+  return new Feed({
+    title: options.title,
+    description: options.description,
+    id: options.feedUrl,
+    link: options.link,
+    language: 'en',
+    favicon: `${options.siteUrl}/favicon.ico`,
+    image: `${options.siteUrl}/logo.png`,
+    copyright: `Copyright © ${new Date().getFullYear()} NodeWave. All rights reserved.`,
+    generator: 'Nodewave RSS Engine',
+    feedLinks,
+  })
+}
+
+/**
+ * Builds a standardized feed item for taxonomy index feeds (Authors, Categories, Tags).
+ */
+export function buildTaxonomyIndexFeedItem(input: TaxonomyIndexItemInput) {
+  const itemUrl = `${input.siteUrl}${normalizePath(input.basePath)}/${input.slug}`
+  const count = input.blogs.length
+  const countLabel = formatArticleCount(count)
+
+  let html = `<p>${input.summaryHtml}</p>`
+  if (count > 0) {
+    const listItems = input.blogs.map((blog) => {
+      const blogPath = normalizePath(blog.path)
+      const dateFormatted = blog.date
+        ? ` - <em>${formatDate(blog.date)}</em>`
+        : ''
+      return `<li><a href="${input.siteUrl}${blogPath}">${escapeXml(blog.title || 'Untitled')}</a>${dateFormatted}</li>`
+    }).join('')
+
+    html += `<h3>${input.listHeading} (${count}):</h3><ul>${listItems}</ul>`
+  }
+
+  return {
+    title: `${input.displayName} (${countLabel})`,
+    id: itemUrl,
+    link: itemUrl,
+    description: input.description,
+    content: cleanRssHtml(html),
+    date: getLatestBlogDate(input.blogs),
+  }
+}
 
 /**
  * Safely escapes special XML characters.
@@ -339,9 +440,7 @@ export function cleanRssHtml(html: string): string {
     .replace(/\s*__ignoreMap(=("[^"]*"|'[^']*'))?/g, '')
     .trim()
 
-  // Strip residual leading orphaned closing tags
   cleaned = cleaned.replace(/^(?:\s*<\/span>)+/gi, '')
-
   return cleaned
 }
 
@@ -371,7 +470,6 @@ export function finalizeXmlOutput(
   let xml = rawXml
   const xslUrl = `${siteUrl.replace(/\/$/, '')}/feed.xsl`
 
-  // Inject stylesheet processing instruction if missing
   if (!xml.includes('xml-stylesheet')) {
     xml = xml.replace(
       /<\?xml\s+version="1\.0"\s+encoding="utf-8"\?>/i,
@@ -379,7 +477,6 @@ export function finalizeXmlOutput(
     )
   }
 
-  // Inject missing namespaces onto the <rss> element safely without duplicate attributes
   xml = xml.replace(/<rss\s+version="2\.0"/i, (match) => {
     let extraAttrs = ''
     if (!xml.includes('xmlns:atom')) {
@@ -397,7 +494,6 @@ export function finalizeXmlOutput(
     return `${match}${extraAttrs}`
   })
 
-  // Inject atom links inside <channel>
   let atomLinks = `  <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />`
   for (const feed of relatedFeeds) {
     atomLinks += `\n        <atom:link href="${escapeXml(feed.href)}" rel="${feed.rel}" type="application/rss+xml" title="${escapeXml(feed.title)}" />`
@@ -406,8 +502,14 @@ export function finalizeXmlOutput(
   return xml.replace('<channel>', `<channel>\n        ${atomLinks}`)
 }
 
+const FORMAT_CONTENT_TYPES: Record<FeedFormat, string> = {
+  rss: 'application/xml; charset=utf-8',
+  atom: 'application/atom+xml; charset=utf-8',
+  json: 'application/feed+json; charset=utf-8',
+}
+
 /**
- * Sets Content-Type header to application/xml for browser XSL execution.
+ * Sets appropriate Content-Type & caching headers and serializes the feed response.
  */
 export function renderFeedResponse(
   event: H3Event,
@@ -418,32 +520,17 @@ export function renderFeedResponse(
   relatedFeeds: RelatedFeedLink[] = [],
   siteUrl: string,
 ): string {
-  if (format === 'json') {
-    setHeaders(event, {
-      'Content-Type': 'application/feed+json; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, must-revalidate',
-      'Last-Modified': latestDate.toUTCString(),
-      'X-Content-Type-Options': 'nosniff',
-    })
-    return feed.json1()
-  }
-
-  if (format === 'atom') {
-    setHeaders(event, {
-      'Content-Type': 'application/atom+xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, must-revalidate',
-      'Last-Modified': latestDate.toUTCString(),
-      'X-Content-Type-Options': 'nosniff',
-    })
-    return feed.atom1()
-  }
-
   setHeaders(event, {
-    'Content-Type': 'application/xml; charset=utf-8',
+    'Content-Type': FORMAT_CONTENT_TYPES[format],
     'Cache-Control': 'public, max-age=3600, must-revalidate',
     'Last-Modified': latestDate.toUTCString(),
     'X-Content-Type-Options': 'nosniff',
   })
+
+  if (format === 'json')
+    return feed.json1()
+  if (format === 'atom')
+    return feed.atom1()
 
   return finalizeXmlOutput(feed.rss2(), feedUrl, relatedFeeds, siteUrl)
 }

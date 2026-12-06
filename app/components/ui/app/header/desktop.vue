@@ -33,7 +33,7 @@ onMounted(() => {
     <!-- Navigation Links -->
     <NuxtLink
       v-for="(link, idx) in navLinks"
-      :key="link.to"
+      :key="link.label"
       :ref="(el) => setLinkRef(el as Element | ComponentPublicInstance | null, idx)"
       :to="link.to"
       :aria-current="isNavLinkActive(link.to, route.path) ? 'page' : undefined"

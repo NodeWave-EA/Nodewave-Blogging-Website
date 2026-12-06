@@ -6,12 +6,23 @@ import type { Link } from '~/types'
 
 type RouteLocation = ReturnType<typeof useRoute>
 
-export function isNavLinkActive(linkTo: string, currentPath: string): boolean {
+function resolveLinkPath(linkTo: Link['to']): string {
   if (!linkTo)
+    return ''
+  if (typeof linkTo === 'string')
+    return linkTo
+  return 'path' in linkTo && typeof linkTo.path === 'string'
+    ? linkTo.path
+    : ''
+}
+
+export function isNavLinkActive(linkTo: Link['to'], currentPath: string): boolean {
+  const targetPath = resolveLinkPath(linkTo)
+  if (!targetPath)
     return false
-  if (linkTo === '/')
+  if (targetPath === '/')
     return currentPath === '/'
-  return currentPath === linkTo || currentPath.startsWith(`${linkTo}/`)
+  return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`)
 }
 
 export function useNavBubble(

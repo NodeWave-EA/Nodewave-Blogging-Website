@@ -27,7 +27,7 @@ function handleOpenSearch() {
       <ul class="space-y-1 w-full p-1.5 m-0 list-none rounded-xs border border-(--app-border) bg-(--app-surface-subtle)/75 dark:bg-(--app-surface-subtle)/85 backdrop-blur-xs ring-1 ring-inset ring-white/45 dark:ring-white/6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-6px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_14px_-2px_rgba(0,0,0,0.45),0_12px_28px_-6px_rgba(0,0,0,0.4)]">
         <li
           v-for="link in navLinks"
-          :key="link.to"
+          :key="link.label"
           class="w-full"
         >
           <NuxtLink

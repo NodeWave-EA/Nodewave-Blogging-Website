@@ -116,7 +116,9 @@ useSchemaOrg([
     '@type': 'SiteNavigationElement',
     'name': 'Main Navigation',
     'itemListElement': navLinks.map(link => ({
-      name: link.label.charAt(0).toUpperCase() + link.label.slice(1),
+      name: link.label
+        ? link.label.charAt(0).toUpperCase() + link.label.slice(1)
+        : '',
       url: `${siteUrl}${link.to}`,
     })),
   }),

@@ -1,3 +1,5 @@
+import { enrichBlog } from '~~/server/utils/content'
+
 import type { H3Event } from 'h3'
 import type { BlogType } from '~/types'
 

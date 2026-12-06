@@ -1,13 +1,14 @@
-import { Feed } from 'feed'
 import { setResponseStatus } from 'h3'
 import { getAllBlogs, getAllTags, matchesTag } from '~~/server/utils/content'
 
 import { generateBlogRssFeed } from './blogs'
 import {
-  cleanRssHtml,
+  buildTaxonomyIndexFeedItem,
+  createRssFeed,
   escapeXml,
-  formatDate,
+  formatArticleCount,
   getLatestBlogDate,
+  getSiteUrl,
   isCacheFresh,
   renderFeedResponse,
   sortBlogsByDateDesc,
@@ -15,61 +16,10 @@ import {
 
 import type { FeedFormat, RelatedFeedLink } from './types'
 import type { H3Event } from 'h3'
+import type { BlogType } from '~/types'
 
-type TagRecord = Awaited<ReturnType<typeof getAllTags>>[number]
-type BlogRecord = Awaited<ReturnType<typeof getAllBlogs>>[number]
-
-function hasTagSlug(post: BlogRecord, tagSlug: string): boolean {
+function hasTagSlug(post: BlogType, tagSlug: string): boolean {
   return Array.isArray(post.tags) && post.tags.some(t => matchesTag(t, tagSlug))
-}
-
-function buildTagArticlesHtml(
-  tagLabel: string,
-  tagBlogs: BlogRecord[],
-  siteUrl: string,
-): string {
-  const header = `<p>Articles tagged with <strong>#${escapeXml(tagLabel)}</strong>.</p>`
-  if (tagBlogs.length === 0)
-    return header
-
-  const items = tagBlogs.map((b) => {
-    const bPath = b.path.startsWith('/')
-      ? b.path
-      : `/${b.path}`
-    const dateFormatted = b.date
-      ? ` - <em>${formatDate(b.date)}</em>`
-      : ''
-    return `<li><a href="${siteUrl}${bPath}">${escapeXml(b.title || 'Untitled')}</a>${dateFormatted}</li>`
-  }).join('')
-
-  return `${header}<h3>Tagged Articles (${tagBlogs.length}):</h3><ul>${items}</ul>`
-}
-
-function createTagIndexFeedItem(
-  tag: TagRecord,
-  allBlogs: BlogRecord[],
-  siteUrl: string,
-) {
-  const tagUrl = `${siteUrl}/tags/${tag.slug}`
-  const tagLabel = tag.name || tag.slug
-  const tagBlogs = allBlogs.filter(blog => hasTagSlug(blog, tag.slug))
-
-  const count = tagBlogs.length
-  const countLabel = `${count} ${count === 1
-    ? 'article'
-    : 'articles'}`
-  const description = tag.description
-    ? `${tag.description} (${countLabel})`
-    : `Articles tagged under #${tagLabel}. Contains ${countLabel}.`
-
-  return {
-    title: `#${tagLabel} (${countLabel})`,
-    id: tagUrl,
-    link: tagUrl,
-    description,
-    content: cleanRssHtml(buildTagArticlesHtml(tagLabel, tagBlogs, siteUrl)),
-    date: getLatestBlogDate(tagBlogs),
-  }
 }
 
 /**
@@ -80,8 +30,7 @@ export async function generateTagRssFeed(
   tagSlug: string,
   format: FeedFormat = 'rss',
 ): Promise<string> {
-  const config = useRuntimeConfig(event)
-  const siteUrl = config.public.siteUrl.replace(/\/$/, '')
+  const siteUrl = getSiteUrl(event)
 
   const tags = await getAllTags(event)
   const tag = tags.find(t => t.slug === tagSlug)
@@ -108,8 +57,7 @@ export async function generateTagsRssFeed(
   format: FeedFormat = 'rss',
   extraRelatedFeeds: RelatedFeedLink[] = [],
 ): Promise<string> {
-  const config = useRuntimeConfig(event)
-  const siteUrl = config.public.siteUrl.replace(/\/$/, '')
+  const siteUrl = getSiteUrl(event)
   const feedUrl = `${siteUrl}/tags/rss.xml`
 
   const tags = await getAllTags(event)
@@ -121,18 +69,31 @@ export async function generateTagsRssFeed(
     return ''
   }
 
-  const feed = new Feed({
+  const feed = createRssFeed({
     title: 'NodeWave - Tags & Technology Topics Index',
     description: 'Index of software topics, technology frameworks, and tags.',
-    id: feedUrl,
+    feedUrl,
     link: `${siteUrl}/tags`,
-    language: 'en',
-    generator: 'Nodewave RSS Engine',
-    feedLinks: { rss2: feedUrl },
+    siteUrl,
   })
 
   for (const tag of tags) {
-    feed.addItem(createTagIndexFeedItem(tag, allBlogs, siteUrl))
+    const tagLabel = tag.name || tag.slug
+    const tagBlogs = allBlogs.filter(blog => hasTagSlug(blog, tag.slug))
+    const countLabel = formatArticleCount(tagBlogs.length)
+
+    feed.addItem(buildTaxonomyIndexFeedItem({
+      slug: tag.slug,
+      displayName: `#${tagLabel}`,
+      basePath: '/tags',
+      blogs: tagBlogs,
+      siteUrl,
+      summaryHtml: `Articles tagged with <strong>#${escapeXml(tagLabel)}</strong>.`,
+      listHeading: 'Tagged Articles',
+      description: tag.description
+        ? `${tag.description} (${countLabel})`
+        : `Articles tagged under #${tagLabel}. Contains ${countLabel}.`,
+    }))
   }
 
   const tagRelatedFeeds: RelatedFeedLink[] = tags.map(tag => ({
