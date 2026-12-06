@@ -23,6 +23,7 @@
         <SiteOpenGraph />
         <NuxtPage />
       </NuxtLayout>
+      <LinkPreview global />
     </UApp>
   </div>
 </template>
