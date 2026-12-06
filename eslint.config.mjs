@@ -1,25 +1,55 @@
-import antfu from "@antfu/eslint-config";
+import antfu from '@antfu/eslint-config';
 
 // @ts-check
-import withNuxt from "./.nuxt/eslint.config.mjs";
+import withNuxt from './.nuxt/eslint.config.mjs';
 
 export default withNuxt(
   antfu({
-    type: "app",
+    name: '@antfu/eslint-config-nuxt',
     vue: true,
     typescript: true,
-    formatters: true,
+    antislop: true,
+    type: 'app',
+
+    // Enable all built-in data/markup parsers
+    jsonc: true,
+    yaml: true,
+    toml: true,
     markdown: true,
+
+    // Enable all external formatters (powered by eslint-plugin-format)
+    // formatters: true,
+    formatters: {
+      css: true, // Formats CSS, Less, SCSS, and Vue <style> blocks
+      html: true, // Formats HTML files
+      markdown: 'prettier', // Formats Markdown files (or 'dprint')
+      graphql: true, // Formats GraphQL files
+      xml: true, // Formats XML files (requires @prettier/plugin-xml)
+      svg: true, // Formats SVG files (requires @prettier/plugin-xml)
+    },
+
+    // stylistic rules
+    // stylistic: true,
     stylistic: {
       indent: 2,
+      experimental: true,
+      quotes: 'single',
       semi: true,
-      quotes: "double",
+      overrides: {
+        'style/comma-dangle': ['error', 'always-multiline'],
+        'style/brace-style': ['error', '1tbs'],
+      },
     },
-    ignores: [".pnpm-store/**", "**/migrations/*"],
+    ignores: [
+      '.data',
+      '.nuxt',
+      '.output',
+      'dist',
+    ],
   }, {
     rules: {
-      "vue/max-attributes-per-line": [
-        "error",
+      'vue/max-attributes-per-line': [
+        'error',
         {
           singleline: {
             max: 2,
@@ -29,43 +59,43 @@ export default withNuxt(
           },
         },
       ],
-      "ts/no-redeclare": "off",
-      "ts/consistent-type-definitions": ["error", "type"],
-      "no-console": ["warn"],
-      "antfu/no-top-level-await": ["off"],
-      "node/prefer-global/process": ["off"],
-      "node/no-process-env": ["error"],
-      "perfectionist/sort-imports": [
-        "error",
+      'ts/no-redeclare': 'off',
+      'ts/consistent-type-definitions': ['error', 'type'],
+      'no-console': ['warn'],
+      'antfu/no-top-level-await': ['off'],
+      'node/prefer-global/process': ['off'],
+      'node/no-process-env': ['error'],
+      'perfectionist/sort-imports': [
+        'error',
         {
-          type: "natural",
-          order: "asc",
+          type: 'natural',
+          order: 'asc',
           groups: [
-            "builtin",
-            "external",
-            "internal",
-            "parent",
-            "sibling",
-            "index",
-            "side-effect",
-            "type",
-            "unknown",
+            'builtin',
+            'external',
+            'internal',
+            'parent',
+            'sibling',
+            'index',
+            'side-effect',
+            'type',
+            'unknown',
           ],
-          internalPattern: ["^~/.+"],
+          internalPattern: ['^~/.+'],
         },
       ],
-      "unicorn/filename-case": [
-        "error",
+      'unicorn/filename-case': [
+        'error',
         {
-          case: "kebabCase",
-          ignore: ["README.md"],
+          case: 'kebabCase',
+          ignore: ['README.md'],
         },
       ],
     },
   }, {
-    files: ["**/*.md"],
+    files: ['**/*.md'],
     rules: {
-      "no-trailing-spaces": "off",
+      'no-trailing-spaces': 'off',
     },
   }),
 );
