@@ -228,17 +228,19 @@ function formatReceiptTime(iso: string): string {
           description: 'font-serif text-base sm:text-[17px] text-muted max-w-2xl leading-relaxed',
         }"
       >
-        <template
-          v-if="nairobiTime"
-          #links
-        >
+        <template #links>
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xs border border-(--app-border) bg-(--app-surface-subtle)/80 font-mono text-xs text-muted">
             <UIcon
               name="i-lucide-clock"
               class="size-3.5 text-primary"
               aria-hidden="true"
             />
-            <span>Nairobi: {{ nairobiTime }} EAT (UTC+3)</span>
+            <ClientOnly>
+              <span>Nairobi: {{ nairobiTime ? `${nairobiTime} ` : '' }}EAT (UTC+3)</span>
+              <template #fallback>
+                <span>Nairobi: EAT (UTC+3)</span>
+              </template>
+            </ClientOnly>
           </div>
         </template>
       </UPageHeader>
@@ -532,10 +534,15 @@ function formatReceiptTime(iso: string): string {
                 <!-- Verification and Submit -->
                 <div class="pt-4 border-t border-(--app-border) flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div class="min-h-16.25 flex items-center">
-                    <NuxtTurnstile
-                      ref="turnstileRef"
-                      v-model="turnstileToken"
-                    />
+                    <ClientOnly>
+                      <NuxtTurnstile
+                        ref="turnstileRef"
+                        v-model="turnstileToken"
+                      />
+                      <template #fallback>
+                        <div class="h-16.25 w-75 rounded-xs border border-(--app-border) bg-(--app-bg)/45" />
+                      </template>
+                    </ClientOnly>
                   </div>
 
                   <UButton

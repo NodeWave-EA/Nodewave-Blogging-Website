@@ -8,9 +8,11 @@
           class="sr-only"
           aria-hidden="true"
         />
-        <UiAppLoadingScreen />
-        <LazyUiLangSwitcher hydrate-on-idle />
-        <UiSiteSharer />
+        <ClientOnly>
+          <UiAppLoadingScreen />
+          <LazyUiLangSwitcher hydrate-on-idle />
+          <UiSiteSharer />
+        </ClientOnly>
         <UiAppSiteBackground
           :grain-opacity="1.0"
           warmth-profile="sepia"
@@ -23,7 +25,9 @@
         <SiteOpenGraph />
         <NuxtPage />
       </NuxtLayout>
-      <LinkPreview global />
+      <ClientOnly>
+        <LinkPreview global />
+      </ClientOnly>
     </UApp>
   </div>
 </template>
