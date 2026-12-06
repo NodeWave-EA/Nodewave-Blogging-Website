@@ -98,5 +98,10 @@ export default withNuxt(
     rules: {
       'no-trailing-spaces': 'off',
     },
+  }, {
+    files: ['**/components/prose/*.vue'],
+    rules: {
+      'unicorn/filename-case': 'off',
+    },
   }),
 )
