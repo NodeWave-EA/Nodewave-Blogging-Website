@@ -32,6 +32,7 @@ export default defineNuxtConfig({
     ...(IS_DEV
       ? ['@nuxt/hints', '@nuxt/a11y']
       : []),
+    '@nuxtjs/turnstile',
   ],
 
   devtools: {
