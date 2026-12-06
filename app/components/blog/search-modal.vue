@@ -1,31 +1,31 @@
 <script setup lang="ts">
-const { getSearchSections, getNavigation } = useContent();
-const { data: navigation } = await getNavigation();
+const { getSearchSections, getNavigation } = useContent()
+const { data: navigation } = await getNavigation()
 
-const { data: files } = await getSearchSections();
+const { data: files } = await getSearchSections()
 
 const links = [
   {
-    label: "Categories",
-    icon: "i-lucide-folders",
-    to: "/categories",
+    label: 'Categories',
+    icon: 'i-lucide-folders',
+    to: '/categories',
   },
   {
-    label: "Tags",
-    icon: "i-lucide-tags",
-    to: "/tags",
+    label: 'Tags',
+    icon: 'i-lucide-tags',
+    to: '/tags',
   },
   {
-    label: "Authors",
-    icon: "i-lucide-users",
-    to: "/authors",
+    label: 'Authors',
+    icon: 'i-lucide-users',
+    to: '/authors',
   },
   {
-    label: "Advanced Search",
-    icon: "i-lucide-search",
-    to: "/search",
+    label: 'Advanced Search',
+    icon: 'i-lucide-search',
+    to: '/search',
   },
-];
+]
 </script>
 
 <template>

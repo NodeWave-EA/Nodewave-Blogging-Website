@@ -1,67 +1,64 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref } from 'vue'
 
 defineOptions({
-  name: "RssSubscribeButton",
-});
+  name: 'RssSubscribeButton',
+})
 
 const props = defineProps<{
   /** Label name for the feed (e.g. Author Name, Category Name) */
-  title: string;
+  title: string
   /** Relative feed endpoint URL (e.g. /authors/gideon-yebei/rss.xml) */
-  feedPath: string;
-}>();
+  feedPath: string
+}>()
 
-const config = useRuntimeConfig().public;
-const copied = ref(false);
-let copyTimer: ReturnType<typeof setTimeout> | null = null;
+const config = useRuntimeConfig().public
+const copied = ref(false)
+let copyTimer: ReturnType<typeof setTimeout> | null = null
 
 const normalizedFeedPath = computed(() =>
-  props.feedPath.startsWith("/")
+  props.feedPath.startsWith('/')
     ? props.feedPath
-    : `/${props.feedPath}`,
-);
+    : `/${props.feedPath}`)
 
 const fullFeedUrl = computed(() => {
-  const site = (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, "");
-  return `${site}${normalizedFeedPath.value}`;
-});
+  const site = (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, '')
+  return `${site}${normalizedFeedPath.value}`
+})
 
 const tooltipText = computed(() =>
   copied.value
-    ? "RSS feed URL copied to clipboard"
-    : `Subscribe to ${props.title} RSS feed`,
-);
+    ? 'RSS feed URL copied to clipboard'
+    : `Subscribe to ${props.title} RSS feed`)
 
 async function handleSubscribe() {
   if (!import.meta.client)
-    return;
+    return
 
-  window.open(normalizedFeedPath.value, "_blank", "noopener,noreferrer");
+  window.open(normalizedFeedPath.value, '_blank', 'noopener,noreferrer')
 
   try {
-    await navigator.clipboard.writeText(fullFeedUrl.value);
-    copied.value = true;
+    await navigator.clipboard.writeText(fullFeedUrl.value)
+    copied.value = true
 
     if (copyTimer !== null)
-      clearTimeout(copyTimer);
+      clearTimeout(copyTimer)
 
     copyTimer = setTimeout(() => {
-      copied.value = false;
-      copyTimer = null;
-    }, 2500);
-  }
-  catch (err) {
-    console.error("Failed to copy feed URL to clipboard:", err);
+      copied.value = false
+      copyTimer = null
+    }, 2500)
+  } catch (err) {
+    console.error('Failed to copy feed URL to clipboard:', err)
   }
 }
 
 onUnmounted(() => {
   if (copyTimer !== null) {
-    clearTimeout(copyTimer);
-    copyTimer = null;
+    clearTimeout(copyTimer)
+    copyTimer = null
   }
-});
+})
 </script>
 
 <template>

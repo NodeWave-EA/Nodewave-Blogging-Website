@@ -1,67 +1,66 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from "@vueuse/core";
-import { computed, onMounted, ref } from "vue";
+import { useInfiniteScroll } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useContent } from "~/composables/content";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useContent } from '~/composables/content'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
 
 definePageMeta({
-  title: "Browse by Categories",
-});
+  title: 'Browse by Categories',
+})
 
-const { getAllCategories } = useContent();
+const { getAllCategories } = useContent()
 
-const itemsPerPage = 12;
-const displayLimit = ref(itemsPerPage);
+const itemsPerPage = 12
+const displayLimit = ref(itemsPerPage)
 
-const { data: rawCategories, pending: categoriesPending } = await getAllCategories(displayLimit);
+const { data: rawCategories, pending: categoriesPending } = await getAllCategories(displayLimit)
 
-const enrichedCategories = computed(() => rawCategories.value || []);
+const enrichedCategories = computed(() => rawCategories.value || [])
 
 const hasMoreContent = computed(() => {
   if (!rawCategories.value)
-    return false;
-  return rawCategories.value.length >= displayLimit.value;
-});
+    return false
+  return rawCategories.value.length >= displayLimit.value
+})
 
 useInfiniteScroll(
-  typeof window !== "undefined"
+  typeof window !== 'undefined'
     ? window
     : null,
   () => {
     if (hasMoreContent.value && !categoriesPending.value) {
-      displayLimit.value += itemsPerPage;
+      displayLimit.value += itemsPerPage
     }
   },
   {
     distance: 250,
     canLoadMore: () => hasMoreContent.value,
   },
-);
+)
 
 const { activeHoverText, startDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 onMounted(() => {
-  startDecryption("Explore Categories", "categories-badge");
-});
+  startDecryption('Explore Categories', 'categories-badge')
+})
 
-const config = useRuntimeConfig().public;
+const config = useRuntimeConfig().public
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const PAGE_TITLE = computed(() => "Browse by Categories");
+const PAGE_TITLE = computed(() => 'Browse by Categories')
 const PAGE_DESCRIPTION = computed(
   () => `Explore all technical articles, architecture notes, and software development guides organized by category and subject area on ${siteName.value}.`,
-);
-const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/categories`);
-const PAGE_RSS_URL = "/categories/rss.xml";
+)
+const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/categories`)
+const PAGE_RSS_URL = '/categories/rss.xml'
 
 // Page-Specific Meta & Social Sharing Overrides
 useSeoMeta({
@@ -72,70 +71,69 @@ useSeoMeta({
   ogImageAlt: () => `${siteName.value} Categories Archive`,
   twitterTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   twitterDescription: () => PAGE_DESCRIPTION.value,
-});
+})
 
 useHead({
   link: [
     {
-      rel: "alternate",
-      type: "application/rss+xml",
-      title: () => `${siteName.value} — Categories RSS Feed`,
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: () => `${siteName.value} - Categories RSS Feed`,
       href: () => `${PAGE_CANONICAL_URL.value}/rss.xml`,
     },
   ],
-});
+})
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("NuxtSeo.takumi", {
+defineOgImage('NuxtSeo.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
-  tagline: "Engineering & Insights",
-  badge: "All Categories",
+  tagline: 'Engineering & Insights',
+  badge: 'All Categories',
   siteUrl: siteUrl.value,
   title: PAGE_TITLE.value,
   description: PAGE_DESCRIPTION.value,
-});
+})
 
 // Connected Schema.org Structured Data (CollectionPage + ItemList + Breadcrumbs)
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Categories", item: PAGE_CANONICAL_URL.value },
+      { name: 'Home', item: '/' },
+      { name: 'Categories', item: PAGE_CANONICAL_URL.value },
     ],
   }),
 
   {
-    "@type": "CollectionPage",
-    "@id": `${PAGE_CANONICAL_URL.value}/#collectionpage`,
-    "url": PAGE_CANONICAL_URL.value,
-    "name": PAGE_TITLE.value,
-    "description": PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": { "@id": `${siteUrl.value}/#organization` },
-    "mainEntity": { "@id": `${PAGE_CANONICAL_URL.value}/#categories-list` },
-    "inLanguage": "en-US",
+    '@type': 'CollectionPage',
+    '@id': `${PAGE_CANONICAL_URL.value}/#collectionpage`,
+    'url': PAGE_CANONICAL_URL.value,
+    'name': PAGE_TITLE.value,
+    'description': PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': { '@id': `${siteUrl.value}/#organization` },
+    'mainEntity': { '@id': `${PAGE_CANONICAL_URL.value}/#categories-list` },
+    'inLanguage': 'en-US',
   },
 
   {
-    "@type": "ItemList",
-    "@id": `${PAGE_CANONICAL_URL.value}/#categories-list`,
-    "name": "NodeWave Article Categories",
-    "numberOfItems": enrichedCategories.value.length,
-    "itemListElement": enrichedCategories.value.map((category, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "url": `${siteUrl.value}/categories/${category.slug}`,
-      "name": category.name,
+    '@type': 'ItemList',
+    '@id': `${PAGE_CANONICAL_URL.value}/#categories-list`,
+    'name': 'NodeWave Article Categories',
+    'numberOfItems': enrichedCategories.value.length,
+    'itemListElement': enrichedCategories.value.map((category, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'url': `${siteUrl.value}/categories/${category.slug}`,
+      'name': category.name,
     })),
   },
-]);
+])
 </script>
 
 <template>

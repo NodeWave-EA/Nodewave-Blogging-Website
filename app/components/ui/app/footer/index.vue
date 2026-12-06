@@ -1,28 +1,28 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
-import { footerLinkGroups, socialLinks } from "~/constants";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
+import { footerLinkGroups, socialLinks } from '~/constants'
 
 defineOptions({
-  name: "GlobalApplicationFooter",
-});
+  name: 'GlobalApplicationFooter',
+})
 
-const currentYear = computed(() => new Date().getFullYear());
-const { isMotionReduced } = useReduceMotion();
+const currentYear = computed(() => new Date().getFullYear())
+const { isMotionReduced } = useReduceMotion()
 
 const { activeHoverText, startDecryption, clearDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 function scrollToTop() {
   window.scrollTo({
     top: 0,
-    behavior: isMotionReduced.value ? "auto" : "smooth",
-  });
+    behavior: isMotionReduced.value ? 'auto' : 'smooth',
+  })
 }
 </script>
 

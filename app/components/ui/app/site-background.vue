@@ -1,77 +1,77 @@
 <script setup lang="ts">
-import { useHead } from "#imports";
-import { computed } from "vue";
+import { useHead } from '#imports'
+import { computed } from 'vue'
 
 type Props = {
   /**
    * Opacity of the paper texture overlay (0.1 to 1.0).
    * @default 1.0
    */
-  grainOpacity?: number;
+  grainOpacity?: number
   /**
    * Color palette profile for background reading comfort and branding.
    * @default 'teal'
    */
-  warmthProfile?: "teal" | "cream" | "sepia" | "amber";
-};
+  warmthProfile?: 'teal' | 'cream' | 'sepia' | 'amber'
+}
 
 const props = withDefaults(defineProps<Props>(), {
   grainOpacity: 1.0,
-  warmthProfile: "teal",
-});
+  warmthProfile: 'teal',
+})
 
 // Sync active warmth profile to <html data-warmth="..."> for SSR and all child components
 useHead({
   htmlAttrs: {
-    "data-warmth": () => props.warmthProfile,
+    'data-warmth': () => props.warmthProfile,
   },
-});
+})
 
 const themeConfig = computed(() => {
   switch (props.warmthProfile) {
-    case "sepia":
+    case 'sepia':
       return {
-        lightMatrix: "0.3 0 0 0 0.4 0 0.3 0 0 0.35 0 0 0.3 0 0.3 0 0 0 0.7 0",
-        dotOpacity: "opacity-[0.03] dark:opacity-[0.08]",
-        dotColor: "rgba(160, 150, 130, 0.6)",
+        lightMatrix: '0.3 0 0 0 0.4 0 0.3 0 0 0.35 0 0 0.3 0 0.3 0 0 0 0.7 0',
+        dotOpacity: 'opacity-[0.03] dark:opacity-[0.08]',
+        dotColor: 'rgba(160, 150, 130, 0.6)',
         vignette:
-          "bg-[radial-gradient(circle_at_center,transparent_30%,rgba(120,53,15,0.05)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]",
-        glowTop: "bg-amber-500/[0.05] dark:bg-amber-500/[0.05]",
-        glowBottom: "bg-teal-500/[0.07] dark:bg-teal-500/[0.07]",
-      };
-    case "amber":
+          'bg-[radial-gradient(circle_at_center,transparent_30%,rgba(120,53,15,0.05)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]',
+        glowTop: 'bg-amber-500/[0.05] dark:bg-amber-500/[0.05]',
+        glowBottom: 'bg-teal-500/[0.07] dark:bg-teal-500/[0.07]',
+      }
+    case 'amber':
       return {
-        lightMatrix: "0.3 0 0 0 0.4 0 0.3 0 0 0.35 0 0 0.3 0 0.3 0 0 0 0.7 0",
-        dotOpacity: "opacity-[0.03] dark:opacity-[0.08]",
-        dotColor: "rgba(160, 150, 130, 0.6)",
+        lightMatrix: '0.3 0 0 0 0.4 0 0.3 0 0 0.35 0 0 0.3 0 0.3 0 0 0 0.7 0',
+        dotOpacity: 'opacity-[0.03] dark:opacity-[0.08]',
+        dotColor: 'rgba(160, 150, 130, 0.6)',
         vignette:
-          "bg-[radial-gradient(circle_at_center,transparent_30%,rgba(120,53,15,0.05)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]",
-        glowTop: "bg-amber-500/[0.06] dark:bg-amber-500/[0.05]",
-        glowBottom: "bg-amber-400/[0.06] dark:bg-teal-500/[0.06]",
-      };
-    case "cream":
+          'bg-[radial-gradient(circle_at_center,transparent_30%,rgba(120,53,15,0.05)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]',
+        glowTop: 'bg-amber-500/[0.06] dark:bg-amber-500/[0.05]',
+        glowBottom: 'bg-amber-400/[0.06] dark:bg-teal-500/[0.06]',
+      }
+    case 'cream':
       return {
-        lightMatrix: "0.3 0 0 0 0.4 0 0.3 0 0 0.35 0 0 0.3 0 0.3 0 0 0 0.7 0",
-        dotOpacity: "opacity-[0.03] dark:opacity-[0.08]",
-        dotColor: "rgba(160, 150, 130, 0.6)",
+        lightMatrix: '0.3 0 0 0 0.4 0 0.3 0 0 0.35 0 0 0.3 0 0.3 0 0 0 0.7 0',
+        dotOpacity: 'opacity-[0.03] dark:opacity-[0.08]',
+        dotColor: 'rgba(160, 150, 130, 0.6)',
         vignette:
-          "bg-[radial-gradient(circle_at_center,transparent_30%,rgba(120,53,15,0.04)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]",
-        glowTop: "bg-amber-500/[0.04] dark:bg-amber-500/[0.04]",
-        glowBottom: "bg-teal-500/[0.05] dark:bg-teal-500/[0.05]",
-      };
-    case "teal":
+          'bg-[radial-gradient(circle_at_center,transparent_30%,rgba(120,53,15,0.04)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]',
+        glowTop: 'bg-amber-500/[0.04] dark:bg-amber-500/[0.04]',
+        glowBottom: 'bg-teal-500/[0.05] dark:bg-teal-500/[0.05]',
+      }
+    case 'teal':
     default:
       return {
-        lightMatrix: "0.2 0 0 0 0.1 0 0.3 0 0 0.4 0 0 0.3 0 0.4 0 0 0 0.7 0",
-        dotOpacity: "opacity-[0.04] dark:opacity-[0.1]",
-        dotColor: "rgba(20, 184, 166, 0.8)",
+        lightMatrix: '0.2 0 0 0 0.1 0 0.3 0 0 0.4 0 0 0.3 0 0.4 0 0 0 0.7 0',
+        dotOpacity: 'opacity-[0.04] dark:opacity-[0.1]',
+        dotColor: 'rgba(20, 184, 166, 0.8)',
         vignette:
-          "bg-[radial-gradient(circle_at_center,transparent_30%,rgba(13,148,136,0.06)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(4,47,46,0.6)_100%)]",
-        glowTop: "bg-teal-500/10 dark:bg-teal-500/8",
-        glowBottom: "bg-teal-400/12 dark:bg-teal-600/8",
-      };
+          'bg-[radial-gradient(circle_at_center,transparent_30%,rgba(13,148,136,0.06)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,rgba(4,47,46,0.6)_100%)]',
+        glowTop: 'bg-teal-500/10 dark:bg-teal-500/8',
+        glowBottom: 'bg-teal-400/12 dark:bg-teal-600/8',
+      }
   }
-});
+})
 </script>
 
 <template>

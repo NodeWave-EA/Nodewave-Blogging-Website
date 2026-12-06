@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed } from 'vue'
 
-import type { BlogAuthor, BlogTag, BlogType } from "~/types";
+import type { BlogAuthor, BlogTag, BlogType } from '~/types'
 
 defineOptions({
-  name: "BlogPostCard",
-});
+  name: 'BlogPostCard',
+})
 
 const props = withDefaults(
   defineProps<{
-    post: BlogType;
-    meta?: MetaProps;
-    variant?: "default" | "featured";
+    post: BlogType
+    meta?: MetaProps
+    variant?: 'default' | 'featured'
   }>(),
   {
-    variant: "default",
+    variant: 'default',
     meta: () => ({
-      class: "",
+      class: '',
       ui: {},
     }),
   },
-);
+)
 
 type MetaProps = {
-  class?: string | Record<string, boolean> | string[];
+  class?: string | Record<string, boolean> | string[]
   ui?: {
-    title?: string;
-    description?: string;
-  };
-};
+    title?: string
+    description?: string
+  }
+}
 
-const _isFeatured = computed(() => props.variant === "featured");
+const _isFeatured = computed(() => props.variant === 'featured')
 
 const {
   elementRef: cardRef,
@@ -42,38 +42,37 @@ const {
   strengthX: 2,
   strengthY: 3,
   perspective: 1000,
-});
+})
 
-const { mouseX, mouseY, isHovered } = useAnimatedBorder(cardRef);
+const { mouseX, mouseY, isHovered } = useAnimatedBorder(cardRef)
 
 const author = computed<BlogAuthor | null>(() => {
-  return typeof props.post.author === "object"
+  return typeof props.post.author === 'object'
     ? (props.post.author as BlogAuthor)
-    : null;
-});
+    : null
+})
 
 const tags = computed<BlogTag[]>(() => {
   if (!Array.isArray(props.post.tags))
-    return [];
+    return []
   return props.post.tags.filter((tag): tag is BlogTag =>
-    tag !== null && typeof tag === "object",
-  );
-});
+    tag !== null && typeof tag === 'object')
+})
 
 const primaryBadgeLabel = computed(() => {
   if (props.post.featured)
-    return "Featured Pick";
-  return props.post.category || "General";
-});
+    return 'Featured Pick'
+  return props.post.category || 'General'
+})
 
-const formatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
+const formatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+})
 
 function formatDate(date: string | Date) {
-  return formatter.format(new Date(date));
+  return formatter.format(new Date(date))
 }
 </script>
 
@@ -267,7 +266,7 @@ function formatDate(date: string | Date) {
 
 <style scoped>
 .group::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;

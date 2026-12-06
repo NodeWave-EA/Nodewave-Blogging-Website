@@ -1,3 +1,3 @@
-import type { ButtonProps } from "@nuxt/ui";
+import type { ButtonProps } from '@nuxt/ui'
 
-export type Link = ButtonProps & {};
+export type Link = ButtonProps & {}

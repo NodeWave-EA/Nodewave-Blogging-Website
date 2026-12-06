@@ -1,114 +1,114 @@
 <script setup lang="ts">
-import { NuxtLink } from "#components";
-import { computed, useId } from "vue";
+import { NuxtLink } from '#components'
+import { computed, useId } from 'vue'
 
-import { siteConfig } from "~/app.meta";
+import { siteConfig } from '~/app.meta'
 
-export type LogoLetterMode = "wave" | "draw" | "type";
+export type LogoLetterMode = 'wave' | 'draw' | 'type'
 
 const props = withDefaults(defineProps<{
   /** Render as a home NuxtLink (disable when already inside a link or static loader) */
-  asLink?: boolean;
+  asLink?: boolean
   /** Show the two-line brand wordmark beside the icon */
-  showText?: boolean;
+  showText?: boolean
   /** Primary brand title text */
-  brandText?: string;
+  brandText?: string
   /** Secondary tagline text */
-  taglineText?: string;
+  taglineText?: string
   /** Master toggle for all logo animations */
-  animate?: boolean;
+  animate?: boolean
   /** Toggle circuit icon draw animation independently */
-  animateIcon?: boolean;
+  animateIcon?: boolean
   /** Toggle primary brand title animation independently */
-  animateText?: boolean;
+  animateText?: boolean
   /** Toggle secondary tagline animation independently */
-  animateTagline?: boolean;
+  animateTagline?: boolean
   /** Animate individual letters instead of whole text lines */
-  animateLetters?: boolean;
+  animateLetters?: boolean
   /** Per-letter animation style: 'wave' | 'draw' | 'type' */
-  letterMode?: LogoLetterMode;
+  letterMode?: LogoLetterMode
   /** Delay between individual letters in milliseconds */
-  letterStagger?: number;
+  letterStagger?: number
   /** Repeat animations infinitely (set false to animate once on mount) */
-  loop?: boolean;
+  loop?: boolean
   /** Full animation cycle duration in milliseconds */
-  duration?: number;
+  duration?: number
   /** Opacity (0–1) of the persistent base circuit trace behind the animated stroke */
-  ghostOpacity?: number;
+  ghostOpacity?: number
   /** Minimum opacity floor (0–1) for letters during draw/type retraction so text never vanishes */
-  minTextOpacity?: number;
+  minTextOpacity?: number
 }>(), {
   asLink: true,
   showText: true,
   brandText: undefined,
-  taglineText: "Smart IoT Solutions",
+  taglineText: 'Smart IoT Solutions',
   animate: true,
   animateIcon: true,
   animateText: true,
   animateTagline: true,
   animateLetters: true,
-  letterMode: "wave",
+  letterMode: 'wave',
   letterStagger: 55,
   loop: true,
   duration: 4800,
   ghostOpacity: 0.18,
   minTextOpacity: 0.16,
-});
+})
 
-const uid = useId();
-const gradientId = `nw-grad-${uid}`;
-const maskId = `nw-mask-${uid}`;
+const uid = useId()
+const gradientId = `nw-grad-${uid}`
+const maskId = `nw-mask-${uid}`
 
-const { isMotionReduced } = useReduceMotion();
+const { isMotionReduced } = useReduceMotion()
 
-const resolvedBrand = computed(() => props.brandText ?? siteConfig.name ?? "NodeWave");
-const brandChars = computed(() => Array.from(resolvedBrand.value));
-const taglineChars = computed(() => Array.from(props.taglineText));
+const resolvedBrand = computed(() => props.brandText ?? siteConfig.name ?? 'NodeWave')
+const brandChars = computed(() => Array.from(resolvedBrand.value))
+const taglineChars = computed(() => Array.from(props.taglineText))
 
 const shouldAnimateIcon = computed(
   () => !isMotionReduced.value && props.animate && props.animateIcon,
-);
+)
 
 const shouldAnimateBrand = computed(
   () => !isMotionReduced.value && props.animate && props.animateText,
-);
+)
 
 const shouldAnimateTagline = computed(
   () => !isMotionReduced.value && props.animate && props.animateTagline,
-);
+)
 
 const rootStyles = computed(() => ({
-  "--nw-duration": `${props.duration}ms`,
-  "--nw-stagger": `${props.letterStagger}ms`,
-  "--nw-ghost-opacity": String(props.ghostOpacity),
-  "--nw-min-opacity": String(props.minTextOpacity),
-}));
+  '--nw-duration': `${props.duration}ms`,
+  '--nw-stagger': `${props.letterStagger}ms`,
+  '--nw-ghost-opacity': String(props.ghostOpacity),
+  '--nw-min-opacity': String(props.minTextOpacity),
+}))
 
 function getLetterClass(isActive: boolean) {
   if (!isActive)
-    return undefined;
+    return undefined
 
   if (!props.loop) {
-    return props.letterMode === "type"
-      ? "nw-char-type-once"
-      : "nw-char-draw-once";
+    return props.letterMode === 'type'
+      ? 'nw-char-type-once'
+      : 'nw-char-draw-once'
   }
 
   switch (props.letterMode) {
-    case "draw":
-      return "nw-char-draw-loop";
-    case "type":
-      return "nw-char-type-loop";
-    case "wave":
+    case 'draw':
+      return 'nw-char-draw-loop'
+    case 'type':
+      return 'nw-char-type-loop'
+    case 'wave':
     default:
-      return "nw-char-wave-loop";
+      return 'nw-char-wave-loop'
   }
 }
 
 function getLineClass(isActive: boolean) {
   if (!isActive)
-    return undefined;
-  return props.loop ? "nw-line-loop" : "nw-line-once";
+    return undefined
+  return props.loop ? 'nw-line-loop' : 'nw-line-once'
 }
 </script>
 
@@ -116,7 +116,7 @@ function getLineClass(isActive: boolean) {
   <component
     :is="asLink ? NuxtLink : 'div'"
     :to="asLink ? '/' : undefined"
-    :aria-label="asLink ? `${resolvedBrand} — Return to homepage` : undefined"
+    :aria-label="asLink ? `${resolvedBrand} - Return to homepage` : undefined"
     :style="rootStyles"
     class="group/logo inline-flex items-center gap-2.5 sm:gap-3 min-w-0 select-none rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
   >
@@ -403,19 +403,19 @@ function getLineClass(isActive: boolean) {
 /* =========================================================
    INDIVIDUAL LETTER ANIMATIONS (INFINITE)
    ========================================================= */
-/* Mode 1: Wave — 100% readable at all times with rhythmic teal pulse & lift */
+/* Mode 1: Wave - 100% readable at all times with rhythmic teal pulse & lift */
 .nw-char-wave-loop {
   animation: nw-char-wave var(--nw-duration, 4800ms) cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation-delay: calc(var(--char-index, 0) * var(--nw-stagger, 55ms));
 }
 
-/* Mode 2: Draw — Character-by-character clip draw & retract (phase-offset from icon) */
+/* Mode 2: Draw - Character-by-character clip draw & retract (phase-offset from icon) */
 .nw-char-draw-loop {
   animation: nw-char-draw var(--nw-duration, 4800ms) cubic-bezier(0.65, 0, 0.35, 1) infinite both;
   animation-delay: calc(var(--char-index, 0) * var(--nw-stagger, 55ms));
 }
 
-/* Mode 3: Type — Crisp staggered character emergence & retraction */
+/* Mode 3: Type - Crisp staggered character emergence & retraction */
 .nw-char-type-loop {
   animation: nw-char-type var(--nw-duration, 4800ms) cubic-bezier(0.22, 1, 0.36, 1) infinite both;
   animation-delay: calc(var(--char-index, 0) * var(--nw-stagger, 55ms));

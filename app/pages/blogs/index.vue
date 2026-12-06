@@ -1,67 +1,66 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from "@vueuse/core";
-import { computed, onMounted, ref } from "vue";
+import { useInfiniteScroll } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useContent } from "~/composables/content";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useContent } from '~/composables/content'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
 
 definePageMeta({
-  title: "Browse All Blogs",
-});
+  title: 'Browse All Blogs',
+})
 
-const { getAllBlogs } = useContent();
+const { getAllBlogs } = useContent()
 
-const itemsPerPage = 12;
-const displayLimit = ref(itemsPerPage);
+const itemsPerPage = 12
+const displayLimit = ref(itemsPerPage)
 
-const { data: rawBlogs, pending: blogsPending } = await getAllBlogs(displayLimit);
+const { data: rawBlogs, pending: blogsPending } = await getAllBlogs(displayLimit)
 
-const blogs = computed(() => rawBlogs.value || []);
+const blogs = computed(() => rawBlogs.value || [])
 
 const hasMoreContent = computed(() => {
   if (!rawBlogs.value)
-    return false;
-  return rawBlogs.value.length >= displayLimit.value;
-});
+    return false
+  return rawBlogs.value.length >= displayLimit.value
+})
 
 useInfiniteScroll(
-  typeof window !== "undefined"
+  typeof window !== 'undefined'
     ? window
     : null,
   () => {
     if (hasMoreContent.value && !blogsPending.value) {
-      displayLimit.value += itemsPerPage;
+      displayLimit.value += itemsPerPage
     }
   },
   {
     distance: 250,
     canLoadMore: () => hasMoreContent.value,
   },
-);
+)
 
 const { activeHoverText, startDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 onMounted(() => {
-  startDecryption("Complete Archive", "archive-badge");
-});
+  startDecryption('Complete Archive', 'archive-badge')
+})
 
-const config = useRuntimeConfig().public;
+const config = useRuntimeConfig().public
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const PAGE_TITLE = computed(() => "Browse All Blogs");
+const PAGE_TITLE = computed(() => 'Browse All Blogs')
 const PAGE_DESCRIPTION = computed(
-  () => "Browse the complete blogs archive of technical articles, software architecture notes, and guides published on NodeWave.",
-);
-const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/blogs`);
-const PAGE_RSS_URL = "/rss.xml";
+  () => 'Browse the complete blogs archive of technical articles, software architecture notes, and guides published on NodeWave.',
+)
+const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/blogs`)
+const PAGE_RSS_URL = '/rss.xml'
 
 // Page-Specific Meta & Social Sharing Overrides
 useSeoMeta({
@@ -72,59 +71,58 @@ useSeoMeta({
   ogImageAlt: () => `${siteName.value} Blog Archive`,
   twitterTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   twitterDescription: () => PAGE_DESCRIPTION.value,
-});
+})
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("NuxtSeo.takumi", {
+defineOgImage('NuxtSeo.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
-  tagline: "Engineering & Insights",
-  badge: "Complete Archive",
+  tagline: 'Engineering & Insights',
+  badge: 'Complete Archive',
   siteUrl: siteUrl.value,
   title: PAGE_TITLE.value,
   description: PAGE_DESCRIPTION.value,
-});
+})
 
 // Connected Schema.org Structured Data (CollectionPage + ItemList + Breadcrumbs)
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Blogs", item: PAGE_CANONICAL_URL.value },
+      { name: 'Home', item: '/' },
+      { name: 'Blogs', item: PAGE_CANONICAL_URL.value },
     ],
   }),
 
   {
-    "@type": "CollectionPage" as const,
-    "@id": `${PAGE_CANONICAL_URL.value}/#collectionpage`,
-    "url": PAGE_CANONICAL_URL.value,
-    "name": () => PAGE_TITLE.value,
-    "description": () => PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": { "@id": `${siteUrl.value}/#organization` },
-    "mainEntity": { "@id": `${PAGE_CANONICAL_URL.value}/#blog-list` },
-    "inLanguage": "en-US",
+    '@type': 'CollectionPage' as const,
+    '@id': `${PAGE_CANONICAL_URL.value}/#collectionpage`,
+    'url': PAGE_CANONICAL_URL.value,
+    'name': () => PAGE_TITLE.value,
+    'description': () => PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': { '@id': `${siteUrl.value}/#organization` },
+    'mainEntity': { '@id': `${PAGE_CANONICAL_URL.value}/#blog-list` },
+    'inLanguage': 'en-US',
   },
 
   computed(() => ({
-    "@type": "ItemList" as const,
-    "@id": `${PAGE_CANONICAL_URL.value}/#blog-list`,
-    "name": "All Published Articles",
-    "numberOfItems": blogs.value.length,
-    "itemListElement": blogs.value.map((blog, index) => ({
-      "@type": "ListItem" as const,
-      "position": index + 1,
-      "url": `${siteUrl.value}${blog.path}`,
-      "name": blog.title,
+    '@type': 'ItemList' as const,
+    '@id': `${PAGE_CANONICAL_URL.value}/#blog-list`,
+    'name': 'All Published Articles',
+    'numberOfItems': blogs.value.length,
+    'itemListElement': blogs.value.map((blog, index) => ({
+      '@type': 'ListItem' as const,
+      'position': index + 1,
+      'url': `${siteUrl.value}${blog.path}`,
+      'name': blog.title,
     })),
   })),
-]);
+])
 </script>
 
 <template>

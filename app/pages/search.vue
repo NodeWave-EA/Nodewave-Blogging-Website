@@ -1,96 +1,95 @@
 <script setup lang="ts">
-import { watchDebounced } from "@vueuse/core";
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { watchDebounced } from '@vueuse/core'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import { useContent } from "~/composables/content";
+import { siteConfig } from '~/app.meta'
+import { useContent } from '~/composables/content'
 
-import type { BlogAuthor, BlogCategory, BlogTag } from "~/types";
+import type { BlogAuthor, BlogCategory, BlogTag } from '~/types'
 
 definePageMeta({
-  title: "Global Search Engine",
-});
+  title: 'Global Search Engine',
+})
 
-type SearchTabSlot = "all" | "blogs" | "authors" | "categories" | "tags";
+type SearchTabSlot = 'all' | 'blogs' | 'authors' | 'categories' | 'tags'
 
 type BlogSearchHit = {
-  id: string;
-  title: string;
-  titles?: string[];
-  description?: string;
-  content?: string;
+  id: string
+  title: string
+  titles?: string[]
+  description?: string
+  content?: string
   snippets?: {
-    title?: string;
-    content?: string;
-  };
-};
+    title?: string
+    content?: string
+  }
+}
 
 type MetaSearchBuckets = {
-  authors: Array<BlogAuthor & { count?: number }>;
-  categories: Array<BlogCategory & { count?: number }>;
-  tags: Array<BlogTag & { count?: number }>;
-};
+  authors: Array<BlogAuthor & { count?: number }>
+  categories: Array<BlogCategory & { count?: number }>
+  tags: Array<BlogTag & { count?: number }>
+}
 
-const route = useRoute();
-const router = useRouter();
-const config = useRuntimeConfig().public;
+const route = useRoute()
+const router = useRouter()
+const config = useRuntimeConfig().public
 
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const { searchMetadataCollections } = useContent();
+const { searchMetadataCollections } = useContent()
 
 // Strip code/pre/style/script tags & deep h4-h6 headings to keep FTS5 index small & fast
-const { status: blogSearchStatus, search: searchBlogs } = useSearchCollection("blogs", {
-  ignoredTags: ["code", "pre", "style", "script"],
-  minHeading: "h1",
-  maxHeading: "h3",
-});
+const { status: blogSearchStatus, search: searchBlogs } = useSearchCollection('blogs', {
+  ignoredTags: ['code', 'pre', 'style', 'script'],
+  minHeading: 'h1',
+  maxHeading: 'h3',
+})
 
 // Search state (shallowRef avoids deep-proxying large search result arrays)
-const searchQuery = ref(typeof route.query.q === "string"
+const searchQuery = ref(typeof route.query.q === 'string'
   ? route.query.q
-  : "");
-const searchInputRef = useTemplateRef<HTMLInputElement>("searchInput");
-const tablistRef = useTemplateRef<HTMLElement>("tablist");
+  : '')
+const searchInputRef = useTemplateRef<HTMLInputElement>('searchInput')
+const tablistRef = useTemplateRef<HTMLElement>('tablist')
 
-const blogResults = shallowRef<BlogSearchHit[]>([]);
+const blogResults = shallowRef<BlogSearchHit[]>([])
 const metaResults = shallowRef<MetaSearchBuckets>({
   authors: [],
   categories: [],
   tags: [],
-});
+})
 
-const isSearchingMeta = ref(false);
-const activeTabSlot = ref<SearchTabSlot>("all");
+const isSearchingMeta = ref(false)
+const activeTabSlot = ref<SearchTabSlot>('all')
 
 // Race-condition guard & bounded LRU result cache for instant backspace / repeat queries
-let lastSearchRequestId = 0;
-const resultCache = new Map<string, { blogs: BlogSearchHit[]; meta: MetaSearchBuckets }>();
-const MAX_CACHE_ENTRIES = 30;
+let lastSearchRequestId = 0
+const resultCache = new Map<string, { blogs: BlogSearchHit[], meta: MetaSearchBuckets }>()
+const MAX_CACHE_ENTRIES = 30
 
 // Sliding tab pill indicator styles
 const bubbleStyles = ref({
-  transform: "translateX(0px)",
-  width: "0px",
-  opacity: "0",
-});
+  transform: 'translateX(0px)',
+  width: '0px',
+  opacity: '0',
+})
 
 const searchPageTitle = computed(() => {
-  const query = searchQuery.value.trim();
+  const query = searchQuery.value.trim()
   return query
     ? `Search results for "${query}"`
-    : "Search Articles, Authors & Topics";
-});
+    : 'Search Articles, Authors & Topics'
+})
 
 const searchPageDescription = computed(() => {
-  const query = searchQuery.value.trim();
+  const query = searchQuery.value.trim()
   return query
     ? `Explore technical documentation, posts, authors, and tags matching "${query}" on ${siteName.value}.`
-    : `Search across all engineering logs, articles, author rosters, categories, and technical topics on ${siteName.value}.`;
-});
+    : `Search across all engineering logs, articles, author rosters, categories, and technical topics on ${siteName.value}.`
+})
 
 useSeoMeta({
   title: () => searchPageTitle.value,
@@ -100,91 +99,90 @@ useSeoMeta({
   ogImageAlt: () => `${siteName.value} Knowledge Index Search`,
   twitterTitle: () => `${searchPageTitle.value} · ${siteName.value}`,
   twitterDescription: () => searchPageDescription.value,
-  robots: "noindex, follow",
-});
+  robots: 'noindex, follow',
+})
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("NuxtSeo.takumi", {
+defineOgImage('NuxtSeo.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
-  tagline: "Engineering & Insights",
-  badge: "Knowledge Index",
+  tagline: 'Engineering & Insights',
+  badge: 'Knowledge Index',
   siteUrl: siteUrl.value,
-  title: "Search Articles, Authors & Topics",
+  title: 'Search Articles, Authors & Topics',
   description: `Query technical documentation, engineering logs, author profiles, categories, and tags across ${siteName.value}.`,
-});
+})
 
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Search", item: `${siteUrl.value}/search` },
+      { name: 'Home', item: '/' },
+      { name: 'Search', item: `${siteUrl.value}/search` },
     ],
   }),
 
   defineWebPage({
-    "@type": "SearchResultsPage",
-    "@id": `${siteUrl.value}/search/#webpage`,
-    "name": () => searchPageTitle.value,
-    "description": () => searchPageDescription.value,
-    "url": `${siteUrl.value}/search`,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": { "@id": `${siteUrl.value}/#organization` },
-    "inLanguage": "en-US",
+    '@type': 'SearchResultsPage',
+    '@id': `${siteUrl.value}/search/#webpage`,
+    'name': () => searchPageTitle.value,
+    'description': () => searchPageDescription.value,
+    'url': `${siteUrl.value}/search`,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': { '@id': `${siteUrl.value}/#organization` },
+    'inLanguage': 'en-US',
   }),
-]);
+])
 
 function syncQueryToUrl(cleanQuery: string) {
   if (import.meta.server)
-    return;
-  const currentUrlQuery = typeof route.query.q === "string"
+    return
+  const currentUrlQuery = typeof route.query.q === 'string'
     ? route.query.q
-    : "";
+    : ''
   if (cleanQuery !== currentUrlQuery) {
     void router.replace({
       query: {
         ...route.query,
         q: cleanQuery || undefined,
       },
-    });
+    })
   }
 }
 
 async function executeSearch(rawQuery: string) {
   if (import.meta.server)
-    return;
+    return
 
-  const cleanQuery = rawQuery.trim();
-  syncQueryToUrl(cleanQuery);
+  const cleanQuery = rawQuery.trim()
+  syncQueryToUrl(cleanQuery)
 
   if (!cleanQuery) {
-    lastSearchRequestId++;
-    blogResults.value = [];
-    metaResults.value = { authors: [], categories: [], tags: [] };
-    isSearchingMeta.value = false;
-    activeTabSlot.value = "all";
-    return;
+    lastSearchRequestId++
+    blogResults.value = []
+    metaResults.value = { authors: [], categories: [], tags: [] }
+    isSearchingMeta.value = false
+    activeTabSlot.value = 'all'
+    return
   }
 
-  const cacheKey = cleanQuery.toLowerCase();
-  const isFtsReady = blogSearchStatus.value === "ready";
+  const cacheKey = cleanQuery.toLowerCase()
+  const isFtsReady = blogSearchStatus.value === 'ready'
 
   if (isFtsReady && resultCache.has(cacheKey)) {
-    const cached = resultCache.get(cacheKey)!;
-    blogResults.value = cached.blogs;
-    metaResults.value = cached.meta;
-    isSearchingMeta.value = false;
-    return;
+    const cached = resultCache.get(cacheKey)!
+    blogResults.value = cached.blogs
+    metaResults.value = cached.meta
+    isSearchingMeta.value = false
+    return
   }
 
-  const requestId = ++lastSearchRequestId;
-  isSearchingMeta.value = true;
+  const requestId = ++lastSearchRequestId
+  isSearchingMeta.value = true
 
   try {
     // Skip single-character FTS5 full-table prefix scans; metadata search still runs in < 0.1ms
@@ -194,48 +192,46 @@ async function executeSearch(rawQuery: string) {
           minTermLength: 2,
           weights: { title: 2, content: 1 },
           snippet: {
-            columns: ["content", "title"],
+            columns: ['content', 'title'],
             around: 24,
-            tag: "mark",
+            tag: 'mark',
           },
         })
-      : Promise.resolve([]);
+      : Promise.resolve([])
 
     const [blogs, meta] = await Promise.all([
       blogPromise,
       searchMetadataCollections(cleanQuery),
-    ]);
+    ])
 
     if (requestId !== lastSearchRequestId)
-      return;
+      return
 
-    const resolvedBlogs = (blogs || []) as BlogSearchHit[];
+    const resolvedBlogs = (blogs || []) as BlogSearchHit[]
     const resolvedMeta: MetaSearchBuckets = meta || {
       authors: [],
       categories: [],
       tags: [],
-    };
+    }
 
-    blogResults.value = resolvedBlogs;
-    metaResults.value = resolvedMeta;
+    blogResults.value = resolvedBlogs
+    metaResults.value = resolvedMeta
 
     if (isFtsReady) {
       if (resultCache.size >= MAX_CACHE_ENTRIES) {
-        const oldestKey = resultCache.keys().next().value;
+        const oldestKey = resultCache.keys().next().value
         if (oldestKey)
-          resultCache.delete(oldestKey);
+          resultCache.delete(oldestKey)
       }
-      resultCache.set(cacheKey, { blogs: resolvedBlogs, meta: resolvedMeta });
+      resultCache.set(cacheKey, { blogs: resolvedBlogs, meta: resolvedMeta })
     }
-  }
-  catch (err) {
+  } catch (err) {
     if (requestId === lastSearchRequestId) {
-      console.error("Search failure:", err);
+      console.error('Search failure:', err)
     }
-  }
-  finally {
+  } finally {
     if (requestId === lastSearchRequestId) {
-      isSearchingMeta.value = false;
+      isSearchingMeta.value = false
     }
   }
 }
@@ -244,55 +240,53 @@ async function executeSearch(rawQuery: string) {
 watchDebounced(
   searchQuery,
   (newQuery) => {
-    void executeSearch(newQuery);
+    void executeSearch(newQuery)
   },
   { debounce: 180, maxWait: 450 },
-);
+)
 
 // Re-run immediately once client FTS5 index transitions to "ready"
 watch(blogSearchStatus, (newStatus, oldStatus) => {
   if (import.meta.server)
-    return;
-  if (newStatus === "ready" && oldStatus !== "ready" && searchQuery.value.trim()) {
-    void executeSearch(searchQuery.value);
+    return
+  if (newStatus === 'ready' && oldStatus !== 'ready' && searchQuery.value.trim()) {
+    void executeSearch(searchQuery.value)
   }
-});
+})
 
 // Sync external browser back/forward navigation (?q=...)
 watch(
   () => route.query.q,
   (newUrlQuery) => {
-    const queryStr = typeof newUrlQuery === "string"
+    const queryStr = typeof newUrlQuery === 'string'
       ? newUrlQuery
-      : "";
+      : ''
     if (queryStr !== searchQuery.value) {
-      searchQuery.value = queryStr;
+      searchQuery.value = queryStr
     }
   },
-);
+)
 
 function handleGlobalKeyDown(event: KeyboardEvent) {
   if (
-    event.key === "/"
-    && document.activeElement?.tagName !== "INPUT"
-    && document.activeElement?.tagName !== "TEXTAREA"
+    event.key === '/'
+    && document.activeElement?.tagName !== 'INPUT'
+    && document.activeElement?.tagName !== 'TEXTAREA'
     && !(document.activeElement as HTMLElement | null)?.isContentEditable
   ) {
-    event.preventDefault();
-    focusSearchInput();
-  }
-  else if (event.key === "Escape" && document.activeElement === searchInputRef.value) {
+    event.preventDefault()
+    focusSearchInput()
+  } else if (event.key === 'Escape' && document.activeElement === searchInputRef.value) {
     if (searchQuery.value) {
-      clearSearch();
-    }
-    else {
-      searchInputRef.value?.blur();
+      clearSearch()
+    } else {
+      searchInputRef.value?.blur()
     }
   }
 }
 
 function focusSearchInput() {
-  searchInputRef.value?.focus();
+  searchInputRef.value?.focus()
 }
 
 const totalResultsCount = computed(() => {
@@ -301,117 +295,114 @@ const totalResultsCount = computed(() => {
     + metaResults.value.authors.length
     + metaResults.value.categories.length
     + metaResults.value.tags.length
-  );
-});
+  )
+})
 
-const hasResults = computed(() => totalResultsCount.value > 0);
-const isBusy = computed(() => isSearchingMeta.value || blogSearchStatus.value === "loading");
+const hasResults = computed(() => totalResultsCount.value > 0)
+const isBusy = computed(() => isSearchingMeta.value || blogSearchStatus.value === 'loading')
 
-const tabs = computed<Array<{ slot: SearchTabSlot; label: string; icon: string; count: number }>>(() => [
+const tabs = computed<Array<{ slot: SearchTabSlot, label: string, icon: string, count: number }>>(() => [
   {
-    slot: "all",
-    label: "All Results",
-    icon: "i-lucide-layers",
+    slot: 'all',
+    label: 'All Results',
+    icon: 'i-lucide-layers',
     count: totalResultsCount.value,
   },
   {
-    slot: "blogs",
-    label: "Articles",
-    icon: "i-lucide-book-open",
+    slot: 'blogs',
+    label: 'Articles',
+    icon: 'i-lucide-book-open',
     count: blogResults.value.length,
   },
   {
-    slot: "authors",
-    label: "Authors",
-    icon: "i-lucide-users",
+    slot: 'authors',
+    label: 'Authors',
+    icon: 'i-lucide-users',
     count: metaResults.value.authors.length,
   },
   {
-    slot: "categories",
-    label: "Categories",
-    icon: "i-lucide-folder",
+    slot: 'categories',
+    label: 'Categories',
+    icon: 'i-lucide-folder',
     count: metaResults.value.categories.length,
   },
   {
-    slot: "tags",
-    label: "Tags",
-    icon: "i-lucide-hash",
+    slot: 'tags',
+    label: 'Tags',
+    icon: 'i-lucide-hash',
     count: metaResults.value.tags.length,
   },
-]);
+])
 
 function handleTabKeyDown(event: KeyboardEvent, currentIndex: number) {
-  const totalTabs = tabs.value.length;
-  let nextIndex: number | null = null;
+  const totalTabs = tabs.value.length
+  let nextIndex: number | null = null
 
-  if (event.key === "ArrowRight") {
-    nextIndex = (currentIndex + 1) % totalTabs;
-  }
-  else if (event.key === "ArrowLeft") {
-    nextIndex = (currentIndex - 1 + totalTabs) % totalTabs;
-  }
-  else if (event.key === "Home") {
-    nextIndex = 0;
-  }
-  else if (event.key === "End") {
-    nextIndex = totalTabs - 1;
+  if (event.key === 'ArrowRight') {
+    nextIndex = (currentIndex + 1) % totalTabs
+  } else if (event.key === 'ArrowLeft') {
+    nextIndex = (currentIndex - 1 + totalTabs) % totalTabs
+  } else if (event.key === 'Home') {
+    nextIndex = 0
+  } else if (event.key === 'End') {
+    nextIndex = totalTabs - 1
   }
 
   if (nextIndex !== null) {
-    event.preventDefault();
-    const targetTab = tabs.value[nextIndex];
+    event.preventDefault()
+    const targetTab = tabs.value[nextIndex]
     if (targetTab) {
-      activeTabSlot.value = targetTab.slot;
-      tablistRef.value?.querySelector<HTMLButtonElement>(`#search-tab-${targetTab.slot}`)?.focus();
+      activeTabSlot.value = targetTab.slot
+      tablistRef.value?.querySelector<HTMLButtonElement>(`#search-tab-${targetTab.slot}`)?.focus()
     }
   }
 }
 
 async function updateBubblePosition() {
-  await nextTick();
-  const container = tablistRef.value;
+  await nextTick()
+  const container = tablistRef.value
   if (!container) {
-    bubbleStyles.value.opacity = "0";
-    return;
+    bubbleStyles.value.opacity = '0'
+    return
   }
 
-  const activeEl = container.querySelector<HTMLButtonElement>(`#search-tab-${activeTabSlot.value}`);
+  const activeEl = container.querySelector<HTMLButtonElement>(`#search-tab-${activeTabSlot.value}`)
   if (!activeEl) {
-    bubbleStyles.value.opacity = "0";
-    return;
+    bubbleStyles.value.opacity = '0'
+    return
   }
 
   bubbleStyles.value = {
     transform: `translateX(${activeEl.offsetLeft}px)`,
     width: `${activeEl.offsetWidth}px`,
-    opacity: "1",
-  };
+    opacity: '1',
+  }
 }
 
 watch([activeTabSlot, totalResultsCount], () => {
-  void updateBubblePosition();
-}, { flush: "post" });
+  void updateBubblePosition()
+}, { flush: 'post' })
 
 onMounted(() => {
-  window.addEventListener("keydown", handleGlobalKeyDown);
-  window.addEventListener("resize", updateBubblePosition, { passive: true });
+  window.addEventListener('keydown', handleGlobalKeyDown)
+  window.addEventListener('resize', updateBubblePosition, { passive: true })
 
   if (searchQuery.value.trim()) {
-    void executeSearch(searchQuery.value);
+    void executeSearch(searchQuery.value)
   }
-  void updateBubblePosition();
-});
+  void updateBubblePosition()
+})
 
 onUnmounted(() => {
-  window.removeEventListener("keydown", handleGlobalKeyDown);
-  window.removeEventListener("resize", updateBubblePosition);
-});
+  window.removeEventListener('keydown', handleGlobalKeyDown)
+  window.removeEventListener('resize', updateBubblePosition)
+})
 
 function clearSearch() {
-  searchQuery.value = "";
-  activeTabSlot.value = "all";
-  void executeSearch("");
-  focusSearchInput();
+  searchQuery.value = ''
+  activeTabSlot.value = 'all'
+  void executeSearch('')
+  focusSearchInput()
 }
 </script>
 

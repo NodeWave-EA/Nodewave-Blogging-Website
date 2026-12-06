@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref } from 'vue'
 
-import { isNavLinkActive, useNavBubble } from "~/composables/use-nav-bubble";
-import { navLinks } from "~/constants";
+import { isNavLinkActive, useNavBubble } from '~/composables/use-nav-bubble'
+import { navLinks } from '~/constants'
 
-import type { ComponentPublicInstance } from "vue";
+import type { ComponentPublicInstance } from 'vue'
 
-const route = useRoute();
-const { isMotionReduced } = useReduceMotion();
-const { setLinkRef, bubbleStyles } = useNavBubble(route, navLinks);
+const route = useRoute()
+const { isMotionReduced } = useReduceMotion()
+const { setLinkRef, bubbleStyles } = useNavBubble(route, navLinks)
 
-const isMounted = ref<boolean>(false);
+const isMounted = ref<boolean>(false)
 onMounted(() => {
-  isMounted.value = true;
-});
+  isMounted.value = true
+})
 </script>
 
 <template>

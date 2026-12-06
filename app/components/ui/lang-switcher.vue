@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
-import { useTranslation } from "~/composables/use-translation";
+import { useTranslation } from '~/composables/use-translation'
 
-import type { LanguageOption } from "~/composables/use-translation";
+import type { LanguageOption } from '~/composables/use-translation'
 
 defineOptions({
-  name: "AppLangSwitcher",
-});
+  name: 'AppLangSwitcher',
+})
 
 const {
   currentLang,
@@ -16,71 +16,68 @@ const {
   setLanguage,
   preloadTranslate,
   syncActiveLanguage,
-} = useTranslation();
+} = useTranslation()
 
-const isReady = ref(false);
-let idleHandle: number | ReturnType<typeof setTimeout> | null = null;
+const isReady = ref(false)
+let idleHandle: number | ReturnType<typeof setTimeout> | null = null
 
 function revealSwitcher() {
   if (isReady.value) {
-    return;
+    return
   }
   const show = () => {
-    isReady.value = true;
-    syncActiveLanguage();
-  };
-
-  if (typeof window.requestIdleCallback === "function") {
-    idleHandle = window.requestIdleCallback(show, { timeout: 1500 });
+    isReady.value = true
+    syncActiveLanguage()
   }
-  else {
-    idleHandle = setTimeout(show, 150);
+
+  if (typeof window.requestIdleCallback === 'function') {
+    idleHandle = window.requestIdleCallback(show, { timeout: 1500 })
+  } else {
+    idleHandle = setTimeout(show, 150)
   }
 }
 
 onMounted(() => {
-  syncActiveLanguage();
+  syncActiveLanguage()
 
-  if (document.readyState === "complete") {
-    revealSwitcher();
+  if (document.readyState === 'complete') {
+    revealSwitcher()
+  } else {
+    window.addEventListener('load', revealSwitcher, { once: true })
   }
-  else {
-    window.addEventListener("load", revealSwitcher, { once: true });
-  }
-});
+})
 
 onUnmounted(() => {
-  window.removeEventListener("load", revealSwitcher);
+  window.removeEventListener('load', revealSwitcher)
   if (idleHandle !== null) {
-    if (typeof window.cancelIdleCallback === "function" && typeof idleHandle === "number") {
-      window.cancelIdleCallback(idleHandle);
+    if (typeof window.cancelIdleCallback === 'function' && typeof idleHandle === 'number') {
+      window.cancelIdleCallback(idleHandle)
+    } else {
+      clearTimeout(idleHandle)
     }
-    else {
-      clearTimeout(idleHandle);
-    }
-    idleHandle = null;
+    idleHandle = null
   }
-});
+})
 
 const selectedLanguage = computed<LanguageOption>({
   get: () =>
     supportedLanguages.value.find(l => l.code === currentLang.value)
     ?? supportedLanguages.value[0]
-    ?? { code: "en", label: "English", icon: "i-lucide-globe" },
+    ?? { code: 'en', label: 'English', icon: 'i-lucide-globe' },
   set: (val: LanguageOption) => {
     if (val && val.code !== currentLang.value) {
-      setLanguage(val.code);
+      setLanguage(val.code)
     }
   },
-});
+})
 
-const isLoading = computed(() => status.value === "loading");
+const isLoading = computed(() => status.value === 'loading')
 
-const shortCode = computed(() => (selectedLanguage.value.code || "en").toUpperCase());
+const shortCode = computed(() => (selectedLanguage.value.code || 'en').toUpperCase())
 
 const tooltipText = computed(
   () => `${selectedLanguage.value.label} (${shortCode.value}) · Select preferred language`,
-);
+)
 </script>
 
 <template>

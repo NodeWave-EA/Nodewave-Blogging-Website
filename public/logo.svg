@@ -1,23 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 96" width="336" height="96" fill="none" role="img"
-     aria-labelledby="nw-title nw-desc">
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 336 96"
+  width="336"
+  height="96"
+  fill="none"
+  role="img"
+  aria-labelledby="nw-title nw-desc"
+>
   <title id="nw-title">NodeWave — Smart IoT Solutions</title>
   <desc id="nw-desc">Animated NodeWave circuit logo with two-line wordmark</desc>
 
   <defs>
-
     <linearGradient id="nw-grad" x1="10" y1="12" x2="110" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#14b8a6"/>
-      <stop offset="52%" stop-color="#0d9488"/>
-      <stop offset="100%" stop-color="#0f766e"/>
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="52%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#0f766e" />
     </linearGradient>
 
-
     <mask id="nw-mask">
-      <rect x="0" y="0" width="120" height="120" fill="white"/>
-      <circle cx="26" cy="73" r="4.2" fill="black"/>
-      <circle cx="40" cy="48" r="4.2" fill="black"/>
-      <circle cx="60" cy="56" r="4.2" fill="black"/>
-      <circle cx="108" cy="14" r="4.2" fill="black"/>
+      <rect x="0" y="0" width="120" height="120" fill="white" />
+      <circle cx="26" cy="73" r="4.2" fill="black" />
+      <circle cx="40" cy="48" r="4.2" fill="black" />
+      <circle cx="60" cy="56" r="4.2" fill="black" />
+      <circle cx="108" cy="14" r="4.2" fill="black" />
     </mask>
   </defs>
 
@@ -180,37 +185,92 @@
     }
   </style>
 
-
   <g transform="translate(12, 12) scale(0.6)" mask="url(#nw-mask)">
-
     <g opacity="0.2">
-      <path d="M 26 73 L 12 108 L 12 12 L 60 108 L 60 56" stroke="url(#nw-grad)" stroke-width="8" stroke-linecap="round"
-            stroke-linejoin="round"/>
-      <path d="M 40 48 L 60 12 L 108 108 L 108 14" stroke="url(#nw-grad)" stroke-width="8" stroke-linecap="round"
-            stroke-linejoin="round"/>
-      <circle cx="26" cy="73" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6"/>
-      <circle cx="60" cy="56" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6"/>
-      <circle cx="40" cy="48" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6"/>
-      <circle cx="108" cy="14" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6"/>
+      <path
+        d="M 26 73 L 12 108 L 12 12 L 60 108 L 60 56"
+        stroke="url(#nw-grad)"
+        stroke-width="8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 40 48 L 60 12 L 108 108 L 108 14"
+        stroke="url(#nw-grad)"
+        stroke-width="8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="26" cy="73" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" />
+      <circle cx="60" cy="56" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" />
+      <circle cx="40" cy="48" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" />
+      <circle cx="108" cy="14" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" />
     </g>
 
+    <path
+      d="M 26 73 L 12 108 L 12 12 L 60 108 L 60 56"
+      stroke="url(#nw-grad)"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      pathLength="100"
+      class="nw-trace-1"
+    />
+    <path
+      d="M 40 48 L 60 12 L 108 108 L 108 14"
+      stroke="url(#nw-grad)"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      pathLength="100"
+      class="nw-trace-2"
+    />
 
-    <path d="M 26 73 L 12 108 L 12 12 L 60 108 L 60 56" stroke="url(#nw-grad)" stroke-width="8" stroke-linecap="round"
-          stroke-linejoin="round" pathLength="100" class="nw-trace-1"/>
-    <path d="M 40 48 L 60 12 L 108 108 L 108 14" stroke="url(#nw-grad)" stroke-width="8" stroke-linecap="round"
-          stroke-linejoin="round" pathLength="100" class="nw-trace-2"/>
-
-
-    <circle cx="26" cy="73" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" stroke-linecap="round" pathLength="100"
-            transform="rotate(-90 26 73)" class="nw-pin-1"/>
-    <circle cx="60" cy="56" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" stroke-linecap="round" pathLength="100"
-            transform="rotate(-90 60 56)" class="nw-pin-2"/>
-    <circle cx="40" cy="48" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" stroke-linecap="round" pathLength="100"
-            transform="rotate(-90 40 48)" class="nw-pin-3"/>
-    <circle cx="108" cy="14" r="5.8" stroke="url(#nw-grad)" stroke-width="3.6" stroke-linecap="round" pathLength="100"
-            transform="rotate(-90 108 14)" class="nw-pin-4"/>
+    <circle
+      cx="26"
+      cy="73"
+      r="5.8"
+      stroke="url(#nw-grad)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+      pathLength="100"
+      transform="rotate(-90 26 73)"
+      class="nw-pin-1"
+    />
+    <circle
+      cx="60"
+      cy="56"
+      r="5.8"
+      stroke="url(#nw-grad)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+      pathLength="100"
+      transform="rotate(-90 60 56)"
+      class="nw-pin-2"
+    />
+    <circle
+      cx="40"
+      cy="48"
+      r="5.8"
+      stroke="url(#nw-grad)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+      pathLength="100"
+      transform="rotate(-90 40 48)"
+      class="nw-pin-3"
+    />
+    <circle
+      cx="108"
+      cy="14"
+      r="5.8"
+      stroke="url(#nw-grad)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+      pathLength="100"
+      transform="rotate(-90 108 14)"
+      class="nw-pin-4"
+    />
   </g>
-
 
   <text x="102" y="47" class="nw-brand">
     <tspan class="nw-char nw-c0">N</tspan>

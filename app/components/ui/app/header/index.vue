@@ -1,128 +1,126 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from "vue";
+import { onMounted, onUnmounted, watch } from 'vue'
 
-import { navLinks } from "~/constants";
+import { navLinks } from '~/constants'
 
 const props = withDefaults(defineProps<{
   /** Auto-hide header when scrolling down to read and reveal when scrolling up */
-  autoHideOnRead?: boolean;
+  autoHideOnRead?: boolean
 }>(), {
   autoHideOnRead: false,
-});
+})
 
-const route = useRoute();
+const route = useRoute()
 
-const isMobileMenuOpen = ref(false);
-const isHeaderVisible = useState<boolean>("blog-header-visible", () => true);
+const isMobileMenuOpen = ref(false)
+const isHeaderVisible = useState<boolean>('blog-header-visible', () => true)
 
-let lastScrollY = 0;
-let ticking = false;
+let lastScrollY = 0
+let ticking = false
 
 function syncHeaderOffsetVar(visible: boolean) {
   if (!import.meta.client)
-    return;
+    return
 
-  const headerHeight = document.querySelector<HTMLElement>("header")?.offsetHeight;
+  const headerHeight = document.querySelector<HTMLElement>('header')?.offsetHeight
   document.documentElement.style.setProperty(
-    "--blog-header-offset",
+    '--blog-header-offset',
     visible
       ? (headerHeight
           ? `${headerHeight}px`
-          : "var(--ui-header-height)")
-      : "0px",
-  );
+          : 'var(--ui-header-height)')
+      : '0px',
+  )
 }
 
 function updateHeaderVisibility() {
-  ticking = false;
+  ticking = false
 
   if (!props.autoHideOnRead || isMobileMenuOpen.value) {
-    isHeaderVisible.value = true;
-    return;
+    isHeaderVisible.value = true
+    return
   }
 
-  const currentY = Math.max(0, window.scrollY || 0);
-  const delta = currentY - lastScrollY;
+  const currentY = Math.max(0, window.scrollY || 0)
+  const delta = currentY - lastScrollY
 
   if (currentY <= 48) {
-    isHeaderVisible.value = true;
-  }
-  else if (delta > 6) {
+    isHeaderVisible.value = true
+  } else if (delta > 6) {
     // Scrolling down (finger pulled up): hide header while reading
-    isHeaderVisible.value = false;
-  }
-  else if (delta < -6) {
+    isHeaderVisible.value = false
+  } else if (delta < -6) {
     // Scrolling up (finger pulled down): show header
-    isHeaderVisible.value = true;
+    isHeaderVisible.value = true
   }
 
-  lastScrollY = currentY;
+  lastScrollY = currentY
 }
 
 function onWindowScroll() {
   if (!ticking) {
-    ticking = true;
-    window.requestAnimationFrame(updateHeaderVisibility);
+    ticking = true
+    window.requestAnimationFrame(updateHeaderVisibility)
   }
 }
 
 watch(
   isHeaderVisible,
   (visible) => {
-    syncHeaderOffsetVar(visible);
+    syncHeaderOffsetVar(visible)
   },
   { immediate: true },
-);
+)
 
 watch(isMobileMenuOpen, (open) => {
   if (open) {
-    isHeaderVisible.value = true;
+    isHeaderVisible.value = true
   }
-});
+})
 
 watch(
   () => route.fullPath,
   () => {
-    isMobileMenuOpen.value = false;
-    isHeaderVisible.value = true;
+    isMobileMenuOpen.value = false
+    isHeaderVisible.value = true
     if (import.meta.client) {
-      lastScrollY = Math.max(0, window.scrollY || 0);
+      lastScrollY = Math.max(0, window.scrollY || 0)
     }
   },
-);
+)
 
 onMounted(() => {
-  lastScrollY = Math.max(0, window.scrollY || 0);
-  isHeaderVisible.value = true;
-  syncHeaderOffsetVar(true);
+  lastScrollY = Math.max(0, window.scrollY || 0)
+  isHeaderVisible.value = true
+  syncHeaderOffsetVar(true)
 
   if (props.autoHideOnRead) {
-    window.addEventListener("scroll", onWindowScroll, { passive: true });
+    window.addEventListener('scroll', onWindowScroll, { passive: true })
   }
-});
+})
 
 onUnmounted(() => {
   if (import.meta.client) {
-    window.removeEventListener("scroll", onWindowScroll);
-    document.documentElement.style.removeProperty("--blog-header-offset");
+    window.removeEventListener('scroll', onWindowScroll)
+    document.documentElement.style.removeProperty('--blog-header-offset')
   }
-  isHeaderVisible.value = true;
-});
+  isHeaderVisible.value = true
+})
 
-const config = useRuntimeConfig();
-const siteUrl = (config.public.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, "");
+const config = useRuntimeConfig()
+const siteUrl = (config.public.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, '')
 
 // Dynamically generate SiteNavigationElement Schema from navLinks
 useSchemaOrg([
   defineItemList({
-    "@type": "SiteNavigationElement",
-    "name": "Main Navigation",
-    "itemListElement": navLinks.map(link => ({
+    '@type': 'SiteNavigationElement',
+    'name': 'Main Navigation',
+    'itemListElement': navLinks.map(link => ({
       name: link.label.charAt(0).toUpperCase() + link.label.slice(1),
       url: `${siteUrl}${link.to}`,
     })),
   }),
-]);
+])
 </script>
 
 <template>

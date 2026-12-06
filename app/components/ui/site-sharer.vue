@@ -1,248 +1,245 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 defineOptions({
-  name: "AppSiteSharer",
-});
+  name: 'AppSiteSharer',
+})
 
 type ShareTarget = {
-  id: string;
-  label: string;
-  href: string;
-  icon: string;
-};
+  id: string
+  label: string
+  href: string
+  icon: string
+}
 
-const SCROLL_IDLE_DELAY_MS = 1400;
-const COMPACT_VIEWPORT_QUERY = "(max-width: 767px)";
+const SCROLL_IDLE_DELAY_MS = 1400
+const COMPACT_VIEWPORT_QUERY = '(max-width: 767px)'
 
-const route = useRoute();
-const runtimeConfig = useRuntimeConfig().public;
-const { isMotionReduced } = useReduceMotion();
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig().public
+const { isMotionReduced } = useReduceMotion()
 
-const isMenuOpen = ref(false);
-const isCopied = ref(false);
-const isScrolling = ref(false);
-const isInteracting = ref(false);
-const isCompactViewport = ref(false);
-const canNativeShare = ref(false);
+const isMenuOpen = ref(false)
+const isCopied = ref(false)
+const isScrolling = ref(false)
+const isInteracting = ref(false)
+const isCompactViewport = ref(false)
+const canNativeShare = ref(false)
 
-let copyTimer: ReturnType<typeof setTimeout> | null = null;
-let scrollIdleTimer: ReturnType<typeof setTimeout> | null = null;
-let viewportMediaQuery: MediaQueryList | null = null;
+let copyTimer: ReturnType<typeof setTimeout> | null = null
+let scrollIdleTimer: ReturnType<typeof setTimeout> | null = null
+let viewportMediaQuery: MediaQueryList | null = null
 
 const isBlogDetailPage = computed(() => {
-  if (route.name === "blogs-slug")
-    return true;
-  const cleanPath = route.path.replace(/\/$/, "");
-  return cleanPath.startsWith("/blogs/") && cleanPath !== "/blogs";
-});
+  if (route.name === 'blogs-slug')
+    return true
+  const cleanPath = route.path.replace(/\/$/, '')
+  return cleanPath.startsWith('/blogs/') && cleanPath !== '/blogs'
+})
 
 // Auto-hide while idle only on mobile / small screens when reading a blog post
 const shouldAutoHideOnIdle = computed(() =>
-  isCompactViewport.value && isBlogDetailPage.value,
-);
+  isCompactViewport.value && isBlogDetailPage.value)
 
 const isSharerVisible = computed(() => {
   if (!shouldAutoHideOnIdle.value)
-    return true;
-  return isScrolling.value || isMenuOpen.value || isInteracting.value;
-});
+    return true
+  return isScrolling.value || isMenuOpen.value || isInteracting.value
+})
 
 const currentUrl = computed(() => {
-  const configuredSiteUrl = (runtimeConfig.siteUrl || "").replace(/\/$/, "");
+  const configuredSiteUrl = (runtimeConfig.siteUrl || '').replace(/\/$/, '')
   const origin = configuredSiteUrl
     || (import.meta.client
       ? window.location.origin
-      : "https://nodewaveblog.vercel.app");
+      : 'https://nodewaveblog.vercel.app')
 
-  const normalizedPath = route.path === "/"
-    ? "/"
-    : route.path.replace(/\/$/, "");
+  const normalizedPath = route.path === '/'
+    ? '/'
+    : route.path.replace(/\/$/, '')
 
-  return `${origin}${normalizedPath}`;
-});
+  return `${origin}${normalizedPath}`
+})
 
-const encodedUrl = computed(() => encodeURIComponent(currentUrl.value));
+const encodedUrl = computed(() => encodeURIComponent(currentUrl.value))
 
 // Top 3 primary socials rendered directly on the floating strip (URL-only so OG tags drive previews)
 const primarySocials = computed<ShareTarget[]>(() => [
   {
-    id: "x",
-    label: "Share on X",
+    id: 'x',
+    label: 'Share on X',
     href: `https://x.com/intent/tweet?url=${encodedUrl.value}`,
-    icon: "i-simple-icons-x",
+    icon: 'i-simple-icons-x',
   },
   {
-    id: "linkedin",
-    label: "Share on LinkedIn",
+    id: 'linkedin',
+    label: 'Share on LinkedIn',
     href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl.value}`,
-    icon: "i-simple-icons-linkedin",
+    icon: 'i-simple-icons-linkedin',
   },
   {
-    id: "whatsapp",
-    label: "Share on WhatsApp",
+    id: 'whatsapp',
+    label: 'Share on WhatsApp',
     href: `https://api.whatsapp.com/send?text=${encodedUrl.value}`,
-    icon: "i-simple-icons-whatsapp",
+    icon: 'i-simple-icons-whatsapp',
   },
-]);
+])
 
 // Secondary channels inside the three-dots overflow menu
 const secondarySocials = computed<ShareTarget[]>(() => [
   {
-    id: "facebook",
-    label: "Facebook",
+    id: 'facebook',
+    label: 'Facebook',
     href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl.value}`,
-    icon: "i-simple-icons-facebook",
+    icon: 'i-simple-icons-facebook',
   },
   {
-    id: "telegram",
-    label: "Telegram",
+    id: 'telegram',
+    label: 'Telegram',
     href: `https://t.me/share/url?url=${encodedUrl.value}`,
-    icon: "i-simple-icons-telegram",
+    icon: 'i-simple-icons-telegram',
   },
   {
-    id: "reddit",
-    label: "Reddit",
+    id: 'reddit',
+    label: 'Reddit',
     href: `https://www.reddit.com/submit?url=${encodedUrl.value}`,
-    icon: "i-simple-icons-reddit",
+    icon: 'i-simple-icons-reddit',
   },
   {
-    id: "bluesky",
-    label: "BlueSky",
+    id: 'bluesky',
+    label: 'BlueSky',
     href: `https://bsky.app/intent/compose?text=${encodedUrl.value}`,
-    icon: "i-simple-icons-bluesky",
+    icon: 'i-simple-icons-bluesky',
   },
   {
-    id: "email",
-    label: "Email",
+    id: 'email',
+    label: 'Email',
     href: `mailto:?body=${encodedUrl.value}`,
-    icon: "i-lucide-mail",
+    icon: 'i-lucide-mail',
   },
-]);
+])
 
 function syncViewportState() {
   if (!viewportMediaQuery)
-    return;
-  isCompactViewport.value = viewportMediaQuery.matches;
+    return
+  isCompactViewport.value = viewportMediaQuery.matches
   if (!isCompactViewport.value) {
-    isScrolling.value = false;
+    isScrolling.value = false
     if (scrollIdleTimer !== null) {
-      clearTimeout(scrollIdleTimer);
-      scrollIdleTimer = null;
+      clearTimeout(scrollIdleTimer)
+      scrollIdleTimer = null
     }
   }
 }
 
 function scheduleAutoHide() {
   if (scrollIdleTimer !== null)
-    clearTimeout(scrollIdleTimer);
+    clearTimeout(scrollIdleTimer)
 
   scrollIdleTimer = setTimeout(() => {
     if (!isMenuOpen.value && !isInteracting.value) {
-      isScrolling.value = false;
+      isScrolling.value = false
     }
-    scrollIdleTimer = null;
-  }, SCROLL_IDLE_DELAY_MS);
+    scrollIdleTimer = null
+  }, SCROLL_IDLE_DELAY_MS)
 }
 
 function handleScrollActivity() {
   if (!shouldAutoHideOnIdle.value)
-    return;
-  isScrolling.value = true;
-  scheduleAutoHide();
+    return
+  isScrolling.value = true
+  scheduleAutoHide()
 }
 
 function handleInteractionStart() {
-  isInteracting.value = true;
+  isInteracting.value = true
   if (scrollIdleTimer !== null) {
-    clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = null;
+    clearTimeout(scrollIdleTimer)
+    scrollIdleTimer = null
   }
 }
 
 function handleInteractionEnd() {
-  isInteracting.value = false;
+  isInteracting.value = false
   if (shouldAutoHideOnIdle.value && !isMenuOpen.value) {
-    scheduleAutoHide();
+    scheduleAutoHide()
   }
 }
 
 watch(isMenuOpen, (open) => {
   if (!open && shouldAutoHideOnIdle.value) {
-    scheduleAutoHide();
+    scheduleAutoHide()
   }
-});
+})
 
 watch(
   () => route.fullPath,
   () => {
-    isMenuOpen.value = false;
-    isInteracting.value = false;
-    isScrolling.value = false;
+    isMenuOpen.value = false
+    isInteracting.value = false
+    isScrolling.value = false
     if (scrollIdleTimer !== null) {
-      clearTimeout(scrollIdleTimer);
-      scrollIdleTimer = null;
+      clearTimeout(scrollIdleTimer)
+      scrollIdleTimer = null
     }
   },
-);
+)
 
 async function copyCurrentUrl() {
   if (!import.meta.client)
-    return;
+    return
 
   try {
-    await navigator.clipboard.writeText(currentUrl.value);
-    isCopied.value = true;
+    await navigator.clipboard.writeText(currentUrl.value)
+    isCopied.value = true
 
     if (copyTimer !== null)
-      clearTimeout(copyTimer);
+      clearTimeout(copyTimer)
 
     copyTimer = setTimeout(() => {
-      isCopied.value = false;
-      copyTimer = null;
-    }, 2200);
-  }
-  catch (err) {
-    console.error("Failed to copy page URL:", err);
+      isCopied.value = false
+      copyTimer = null
+    }, 2200)
+  } catch (err) {
+    console.error('Failed to copy page URL:', err)
   }
 }
 
 async function triggerNativeShare() {
   if (!import.meta.client || !navigator.share)
-    return;
+    return
 
-  isMenuOpen.value = false;
+  isMenuOpen.value = false
   try {
-    await navigator.share({ url: currentUrl.value });
-  }
-  catch {
+    await navigator.share({ url: currentUrl.value })
+  } catch {
     // Ignore user-cancelled share sheets
   }
 }
 
 onMounted(() => {
-  canNativeShare.value = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  canNativeShare.value = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
-  viewportMediaQuery = window.matchMedia(COMPACT_VIEWPORT_QUERY);
-  syncViewportState();
-  viewportMediaQuery.addEventListener("change", syncViewportState);
+  viewportMediaQuery = window.matchMedia(COMPACT_VIEWPORT_QUERY)
+  syncViewportState()
+  viewportMediaQuery.addEventListener('change', syncViewportState)
 
-  window.addEventListener("scroll", handleScrollActivity, { passive: true });
-});
+  window.addEventListener('scroll', handleScrollActivity, { passive: true })
+})
 
 onUnmounted(() => {
-  viewportMediaQuery?.removeEventListener("change", syncViewportState);
-  window.removeEventListener("scroll", handleScrollActivity);
+  viewportMediaQuery?.removeEventListener('change', syncViewportState)
+  window.removeEventListener('scroll', handleScrollActivity)
 
   if (copyTimer !== null) {
-    clearTimeout(copyTimer);
-    copyTimer = null;
+    clearTimeout(copyTimer)
+    copyTimer = null
   }
   if (scrollIdleTimer !== null) {
-    clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = null;
+    clearTimeout(scrollIdleTimer)
+    scrollIdleTimer = null
   }
-});
+})
 </script>
 
 <template>

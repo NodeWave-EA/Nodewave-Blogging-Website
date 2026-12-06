@@ -1,20 +1,20 @@
 <script setup lang="ts">
 defineOptions({
-  name: "BlogPostCardSkeleton",
-});
+  name: 'BlogPostCardSkeleton',
+})
 
 withDefaults(
   defineProps<{
     meta?: {
-      class?: string | Record<string, boolean> | string[];
-    };
+      class?: string | Record<string, boolean> | string[]
+    }
   }>(),
   {
     meta: () => ({
-      class: "",
+      class: '',
     }),
   },
-);
+)
 </script>
 
 <template>

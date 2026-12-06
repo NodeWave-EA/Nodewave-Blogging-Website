@@ -54,7 +54,7 @@ This comprehensive guide details the absolute path to setting up a production-re
 
 ## Preparing Host Tools and Dependencies
 
-The ESP-IDF toolchain requires specific host utility packages—ranging from build engines like CMake and Ninja to cross-compilation system modules. Update your internal package paths first using the [Advanced Package Tool (APT)](https://ubuntu.com/server/docs/package-management):
+The ESP-IDF toolchain requires specific host utility packages-ranging from build engines like CMake and Ninja to cross-compilation system modules. Update your internal package paths first using the [Advanced Package Tool (APT)](https://ubuntu.com/server/docs/package-management):
 
 ### Refresh system software index repositories
 
@@ -152,13 +152,13 @@ Running that explicit script string manually every time you launch a fresh Ubunt
  nano ~/.bashrc
 ```
 
-2. Paste this macro line at the absolute bottom of the document space:
+1. Paste this macro line at the absolute bottom of the document space:
 
 ```bash
 alias get_idf='. ~/esp/espidf/export.sh'
 ```
 
-3. Save the changes and exit (:kbd{value="meta"} + :kbd{value="O"} :kbd{value="Enter"} :kbd{value="Ctrl"} + :kbd{value="X"}).
+1. Save the changes and exit (:kbd{value="meta"} + :kbd{value="O"} :kbd{value="Enter"} :kbd{value="Ctrl"} + :kbd{value="X"}).
 
 Now, entering the lightweight command `get_idf` inside any new bash terminal session instantly prepares your environment workspace.
 

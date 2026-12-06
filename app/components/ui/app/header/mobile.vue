@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { siteConfig } from "~/app.meta";
-import { isNavLinkActive } from "~/composables/use-nav-bubble";
-import { navLinks } from "~/constants";
+import { siteConfig } from '~/app.meta'
+import { isNavLinkActive } from '~/composables/use-nav-bubble'
+import { navLinks } from '~/constants'
 
 const emit = defineEmits<{
-  navigate: [];
-}>();
+  navigate: []
+}>()
 
-const route = useRoute();
-const { open: openSearchPalette } = useContentSearch();
+const route = useRoute()
+const { open: openSearchPalette } = useContentSearch()
 
 function handleOpenSearch() {
-  emit("navigate");
-  openSearchPalette.value = true;
+  emit('navigate')
+  openSearchPalette.value = true
 }
 </script>
 

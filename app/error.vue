@@ -1,144 +1,143 @@
 <script setup lang="ts">
-import { siteConfig } from "~/app.meta";
+import { siteConfig } from '~/app.meta'
 
 defineOptions({
-  name: "AppErrorPage",
-});
+  name: 'AppErrorPage',
+})
 
 type ExtendedNuxtError = {
-  statusCode?: number;
-  status?: number;
-  statusMessage?: string;
-  statusText?: string;
-  message?: string;
-  url?: string;
-  stack?: string;
-};
+  statusCode?: number
+  status?: number
+  statusMessage?: string
+  statusText?: string
+  message?: string
+  url?: string
+  stack?: string
+}
 
-const rawError = useError();
-const error = computed(() => rawError.value as ExtendedNuxtError | null);
-const route = useRoute();
-const runtimeConfig = useRuntimeConfig().public;
+const rawError = useError()
+const error = computed(() => rawError.value as ExtendedNuxtError | null)
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig().public
 
-const isDev = import.meta.dev;
-const copied = ref(false);
+const isDev = import.meta.dev
+const copied = ref(false)
 
-const siteName = computed(() => runtimeConfig.siteName || siteConfig.name || "NodeWave");
-const currentYear = new Date().getUTCFullYear();
+const siteName = computed(() => runtimeConfig.siteName || siteConfig.name || 'NodeWave')
+const currentYear = new Date().getUTCFullYear()
 
-const statusCode = computed(() => Number(error.value?.statusCode ?? error.value?.status) || 500);
-const is404 = computed(() => statusCode.value === 404);
-const isClientError = computed(() => statusCode.value >= 400 && statusCode.value < 500);
+const statusCode = computed(() => Number(error.value?.statusCode ?? error.value?.status) || 500)
+const is404 = computed(() => statusCode.value === 404)
+const isClientError = computed(() => statusCode.value >= 400 && statusCode.value < 500)
 
 const statusLabel = computed(() => {
-  const statusMsg = (error.value?.statusMessage || error.value?.statusText || "").trim();
+  const statusMsg = (error.value?.statusMessage || error.value?.statusText || '').trim()
   if (statusMsg)
-    return statusMsg;
+    return statusMsg
   if (is404.value)
-    return "Not Found";
+    return 'Not Found'
   if (statusCode.value === 403)
-    return "Access Denied";
+    return 'Access Denied'
   if (isClientError.value)
-    return "Bad Request";
-  return "Internal System Error";
-});
+    return 'Bad Request'
+  return 'Internal System Error'
+})
 
 const errorTitle = computed(() => {
   if (is404.value)
-    return "Page Not Found";
+    return 'Page Not Found'
   if (statusCode.value === 403)
-    return "Access Restricted";
+    return 'Access Restricted'
   if (isClientError.value)
-    return "Unable to Process Request";
-  return "Unexpected System Error";
-});
+    return 'Unable to Process Request'
+  return 'Unexpected System Error'
+})
 
 const errorDescription = computed(() => {
-  const detail = (error.value?.message || "").trim();
-  const statusMsg = (error.value?.statusMessage || error.value?.statusText || "").trim();
+  const detail = (error.value?.message || '').trim()
+  const statusMsg = (error.value?.statusMessage || error.value?.statusText || '').trim()
 
   if (
     detail
     && detail !== statusMsg
-    && !detail.startsWith("Cannot find any path")
-    && !detail.startsWith("Page not found:")
+    && !detail.startsWith('Cannot find any path')
+    && !detail.startsWith('Page not found:')
   ) {
-    return detail;
+    return detail
   }
 
   if (is404.value) {
-    return "The requested page or article could not be located. It may have been moved, renamed, or removed from the archive.";
+    return 'The requested page or article could not be located. It may have been moved, renamed, or removed from the archive.'
   }
 
-  return "An unexpected error occurred while rendering this page. You can retry the request or return to the main archive.";
-});
+  return 'An unexpected error occurred while rendering this page. You can retry the request or return to the main archive.'
+})
 
 const requestedPath = computed(() => {
-  const url = error.value?.url || route.path;
-  return typeof url === "string" && url.length > 0
+  const url = error.value?.url || route.path
+  return typeof url === 'string' && url.length > 0
     ? url
-    : "";
-});
+    : ''
+})
 
 const formattedTrace = computed(() => {
   if (!rawError.value)
-    return "";
+    return ''
   if (error.value?.stack)
-    return error.value.stack;
-  return JSON.stringify(rawError.value, null, 2);
-});
+    return error.value.stack
+  return JSON.stringify(rawError.value, null, 2)
+})
 
 function handleRedirect(path: string) {
-  clearError({ redirect: path });
+  clearError({ redirect: path })
 }
 
 function handleRetry() {
-  clearError();
+  clearError()
 }
 
 async function copyTrace() {
   if (!formattedTrace.value || !import.meta.client)
-    return;
+    return
   try {
-    await navigator.clipboard.writeText(formattedTrace.value);
-    copied.value = true;
+    await navigator.clipboard.writeText(formattedTrace.value)
+    copied.value = true
     setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  }
-  catch {
-    copied.value = false;
+      copied.value = false
+    }, 2000)
+  } catch {
+    copied.value = false
   }
 }
 
 // Enforce X-Robots-Tag HTTP header & meta robots on all error responses
-useRobotsRule("noindex, nofollow");
+useRobotsRule('noindex, nofollow')
 
 useSeoMeta({
-  title: () => `${statusCode.value} — ${errorTitle.value} · ${siteName.value}`,
+  title: () => `${statusCode.value} - ${errorTitle.value} · ${siteName.value}`,
   description: () => errorDescription.value,
-  robots: "noindex, nofollow",
-  ogTitle: () => `${statusCode.value} — ${errorTitle.value} · ${siteName.value}`,
+  robots: 'noindex, nofollow',
+  ogTitle: () => `${statusCode.value} - ${errorTitle.value} · ${siteName.value}`,
   ogDescription: () => errorDescription.value,
   ogSiteName: () => siteName.value,
-  twitterCard: "summary",
-  twitterTitle: () => `${statusCode.value} — ${errorTitle.value} · ${siteName.value}`,
+  twitterCard: 'summary',
+  twitterTitle: () => `${statusCode.value} - ${errorTitle.value} · ${siteName.value}`,
   twitterDescription: () => errorDescription.value,
-});
+})
 
 // app.vue does not mount on error.vue, so declare lang and favicon directly
 useHead({
   htmlAttrs: {
-    lang: "en",
+    lang: 'en',
   },
   link: [
     {
-      rel: "icon",
-      type: "image/png",
-      href: "/icons/favicon.png",
+      rel: 'icon',
+      type: 'image/png',
+      href: '/icons/favicon.png',
     },
   ],
-});
+})
 </script>
 
 <template>
@@ -149,7 +148,7 @@ useHead({
         <div class="max-w-(--ui-container) mx-auto h-13 sm:h-14 px-3 sm:px-4 rounded-xs border border-(--app-border) bg-(--app-surface-subtle)/85 dark:bg-(--app-surface-subtle)/90 backdrop-blur-md ring-1 ring-inset ring-white/45 dark:ring-white/6 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.06),0_6px_16px_-4px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_14px_-2px_rgba(0,0,0,0.45),0_8px_20px_-4px_rgba(0,0,0,0.35)] flex items-center justify-between gap-3">
           <button
             type="button"
-            :aria-label="`${siteName} — Return to homepage`"
+            :aria-label="`${siteName} - Return to homepage`"
             class="inline-flex items-center text-left min-w-0 cursor-pointer rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             @click="handleRedirect('/')"
           >

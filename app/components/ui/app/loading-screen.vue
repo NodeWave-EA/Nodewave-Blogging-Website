@@ -1,104 +1,104 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
-import { siteConfig } from "~/app.meta";
+import { siteConfig } from '~/app.meta'
 
 const props = withDefaults(defineProps<{
   /** Minimum display duration (ms) when reduced motion is off to avoid jarring flashes */
-  minDuration?: number;
+  minDuration?: number
   /** Hard failsafe timeout (ms) so the overlay can never stay stuck */
-  maxTimeout?: number;
+  maxTimeout?: number
 }>(), {
   minDuration: 320,
   maxTimeout: 3500,
-});
+})
 
-const { isMotionReduced } = useReduceMotion();
+const { isMotionReduced } = useReduceMotion()
 
-const isVisible = ref(true);
-const progress = ref(18);
-const statusStep = ref<"boot" | "hydrate" | "ready">("boot");
+const isVisible = ref(true)
+const progress = ref(18)
+const statusStep = ref<'boot' | 'hydrate' | 'ready'>('boot')
 
-let progressInterval: ReturnType<typeof setInterval> | null = null;
-let finishTimer: ReturnType<typeof setTimeout> | null = null;
-let failsafeTimer: ReturnType<typeof setTimeout> | null = null;
+let progressInterval: ReturnType<typeof setInterval> | null = null
+let finishTimer: ReturnType<typeof setTimeout> | null = null
+let failsafeTimer: ReturnType<typeof setTimeout> | null = null
 
 // eslint-disable-next-line vue/return-in-computed-property
 const statusLabel = computed(() => {
   switch (statusStep.value) {
-    case "boot":
-      return "Initializing Nuxt App";
-    case "hydrate":
-      return "Hydrating Client";
-    case "ready":
-      return "Ready";
+    case 'boot':
+      return 'Initializing Nuxt App'
+    case 'hydrate':
+      return 'Hydrating Client'
+    case 'ready':
+      return 'Ready'
   }
-});
+})
 
 function cleanupTimers() {
   if (progressInterval) {
-    clearInterval(progressInterval);
-    progressInterval = null;
+    clearInterval(progressInterval)
+    progressInterval = null
   }
   if (finishTimer) {
-    clearTimeout(finishTimer);
-    finishTimer = null;
+    clearTimeout(finishTimer)
+    finishTimer = null
   }
   if (failsafeTimer) {
-    clearTimeout(failsafeTimer);
-    failsafeTimer = null;
+    clearTimeout(failsafeTimer)
+    failsafeTimer = null
   }
 }
 
 function dismissLoader() {
-  cleanupTimers();
-  progress.value = 100;
-  statusStep.value = "ready";
-  isVisible.value = false;
+  cleanupTimers()
+  progress.value = 100
+  statusStep.value = 'ready'
+  isVisible.value = false
 }
 
 onMounted(async () => {
-  const startTime = performance.now();
+  const startTime = performance.now()
 
   // Hard failsafe to guarantee dismissal
   failsafeTimer = setTimeout(() => {
-    dismissLoader();
-  }, props.maxTimeout);
+    dismissLoader()
+  }, props.maxTimeout)
 
   if (isMotionReduced.value) {
-    await nextTick();
-    dismissLoader();
-    return;
+    await nextTick()
+    dismissLoader()
+    return
   }
 
   // Smoothly advance progress while client hydration settles
   progressInterval = setInterval(() => {
     if (progress.value < 88) {
-      progress.value = Math.min(88, progress.value + Math.ceil((90 - progress.value) * 0.25));
+      progress.value = Math.min(88, progress.value + Math.ceil((90 - progress.value) * 0.25))
       if (progress.value >= 50) {
-        statusStep.value = "hydrate";
+        statusStep.value = 'hydrate'
       }
     }
-  }, 60);
+  }, 60)
 
-  await nextTick();
+  await nextTick()
 
-  const elapsed = performance.now() - startTime;
-  const remaining = Math.max(0, props.minDuration - elapsed);
+  const elapsed = performance.now() - startTime
+  const remaining = Math.max(0, props.minDuration - elapsed)
 
   finishTimer = setTimeout(() => {
-    progress.value = 100;
-    statusStep.value = "ready";
+    progress.value = 100
+    statusStep.value = 'ready'
 
     finishTimer = setTimeout(() => {
-      dismissLoader();
-    }, 140);
-  }, remaining);
-});
+      dismissLoader()
+    }, 140)
+  }, remaining)
+})
 
 onUnmounted(() => {
-  cleanupTimers();
-});
+  cleanupTimers()
+})
 </script>
 
 <template>

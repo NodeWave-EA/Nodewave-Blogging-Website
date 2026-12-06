@@ -1,110 +1,108 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed } from 'vue'
 
 type TaxonomyOgImageProps = {
-  brand?: string;
-  siteUrl?: string;
-  colorMode?: "light" | "dark";
-  title?: string;
-  description?: string;
-  type?: "Category" | "Tag" | string;
-  slug?: string;
-  accentColor?: string;
-  articleCount?: number;
-  width?: number;
-  height?: number;
-};
+  brand?: string
+  siteUrl?: string
+  colorMode?: 'light' | 'dark'
+  title?: string
+  description?: string
+  type?: 'Category' | 'Tag' | string
+  slug?: string
+  accentColor?: string
+  articleCount?: number
+  width?: number
+  height?: number
+}
 
 const props = withDefaults(defineProps<TaxonomyOgImageProps>(), {
-  brand: "NodeWave",
-  siteUrl: "nodewaveblog.vercel.app",
-  colorMode: "dark",
-  title: "Category Name",
-  description: "Explore all articles, tutorials, and guides curated under this topic.",
-  type: "Category",
-  slug: "",
-  accentColor: "",
+  brand: 'NodeWave',
+  siteUrl: 'nodewaveblog.vercel.app',
+  colorMode: 'dark',
+  title: 'Category Name',
+  description: 'Explore all articles, tutorials, and guides curated under this topic.',
+  type: 'Category',
+  slug: '',
+  accentColor: '',
   articleCount: 0,
   width: 1200,
   height: 630,
-});
+})
 
-const isDark = computed(() => props.colorMode === "dark");
-const isTag = computed(() => props.type?.toLowerCase() === "tag");
+const isDark = computed(() => props.colorMode === 'dark')
+const isTag = computed(() => props.type?.toLowerCase() === 'tag')
 
 const palette = computed(() =>
   isDark.value
     ? {
-        bg: "#0a1615",
-        surface: "#112422",
-        border: "#1a3330",
-        text: "#fafafa",
-        muted: "#d4d4d8",
-        subtle: "#a1a1aa",
-        primary: "#2dd4bf",
-        primarySoft: "rgba(20, 184, 166, 0.14)",
-        primaryBorder: "rgba(45, 212, 191, 0.3)",
-        gridLine: "rgba(255, 255, 255, 0.035)",
-        gradStart: "#2dd4bf",
-        gradMid: "#14b8a6",
-        gradEnd: "#0d9488",
+        bg: '#0a1615',
+        surface: '#112422',
+        border: '#1a3330',
+        text: '#fafafa',
+        muted: '#d4d4d8',
+        subtle: '#a1a1aa',
+        primary: '#2dd4bf',
+        primarySoft: 'rgba(20, 184, 166, 0.14)',
+        primaryBorder: 'rgba(45, 212, 191, 0.3)',
+        gridLine: 'rgba(255, 255, 255, 0.035)',
+        gradStart: '#2dd4bf',
+        gradMid: '#14b8a6',
+        gradEnd: '#0d9488',
       }
     : {
-        bg: "#eae4d7",
-        surface: "#e4ddd0",
-        border: "#d5cec0",
-        text: "#18181b",
-        muted: "#3f3f46",
-        subtle: "#52525b",
-        primary: "#0d9488",
-        primarySoft: "rgba(13, 148, 136, 0.11)",
-        primaryBorder: "rgba(13, 148, 136, 0.28)",
-        gridLine: "rgba(0, 0, 0, 0.04)",
-        gradStart: "#14b8a6",
-        gradMid: "#0d9488",
-        gradEnd: "#0f766e",
-      },
-);
+        bg: '#eae4d7',
+        surface: '#e4ddd0',
+        border: '#d5cec0',
+        text: '#18181b',
+        muted: '#3f3f46',
+        subtle: '#52525b',
+        primary: '#0d9488',
+        primarySoft: 'rgba(13, 148, 136, 0.11)',
+        primaryBorder: 'rgba(13, 148, 136, 0.28)',
+        gridLine: 'rgba(0, 0, 0, 0.04)',
+        gradStart: '#14b8a6',
+        gradMid: '#0d9488',
+        gradEnd: '#0f766e',
+      })
 
 const titleFontSize = computed(() => {
-  const len = props.title?.length || 0;
+  const len = props.title?.length || 0
   if (len > 42)
-    return "44px";
+    return '44px'
   if (len > 28)
-    return "54px";
+    return '54px'
   if (len > 18)
-    return "62px";
-  return "68px";
-});
+    return '62px'
+  return '68px'
+})
 
 const truncatedDescription = computed(() => {
-  const text = props.description?.trim() || "";
+  const text = props.description?.trim() || ''
   if (!text)
-    return "";
+    return ''
   return text.length > 170
     ? `${text.slice(0, 167).trimEnd()}...`
-    : text;
-});
+    : text
+})
 
 const articleCountLabel = computed(() => {
-  const count = Number(props.articleCount) || 0;
+  const count = Number(props.articleCount) || 0
   if (count <= 0)
-    return "Curated Topic Archive";
+    return 'Curated Topic Archive'
   return `${count} ${count === 1
-    ? "Published Article"
-    : "Published Articles"}`;
-});
+    ? 'Published Article'
+    : 'Published Articles'}`
+})
 
 const cleanHost = computed(() =>
-  props.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-);
+  props.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))
 
 const archivePath = computed(() => {
   if (!props.slug)
-    return "";
-  const base = isTag.value ? "/tags" : "/categories";
-  return `${base}/${props.slug}`;
-});
+    return ''
+  const base = isTag.value ? '/tags' : '/categories'
+  return `${base}/${props.slug}`
+})
 </script>
 
 <template>

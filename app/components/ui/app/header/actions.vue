@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import { useKeyboard } from "~/composables/use-keyboard";
-import { useNavigate } from "~/composables/use-navigate";
+import { siteConfig } from '~/app.meta'
+import { useKeyboard } from '~/composables/use-keyboard'
+import { useNavigate } from '~/composables/use-navigate'
 
-const { navigate } = useNavigate();
-const { addGlobalShortcut, removeGlobalShortcut } = useKeyboard();
-const { open: openSearchPalette } = useContentSearch();
+const { navigate } = useNavigate()
+const { addGlobalShortcut, removeGlobalShortcut } = useKeyboard()
+const { open: openSearchPalette } = useContentSearch()
 
-const githubAriaLabel = `Open ${siteConfig.name} on GitHub`;
+const githubAriaLabel = `Open ${siteConfig.name} on GitHub`
 
 onMounted(() => {
-  addGlobalShortcut("meta+g", () => {
+  addGlobalShortcut('meta+g', () => {
     navigate({
       href: siteConfig.social.github,
       external: true,
-      rel: "noopener noreferrer",
-    });
-  });
+      rel: 'noopener noreferrer',
+    })
+  })
 
-  addGlobalShortcut("/", () => {
-    navigateTo("/search");
-  });
-});
+  addGlobalShortcut('/', () => {
+    navigateTo('/search')
+  })
+})
 
 onUnmounted(() => {
-  if (typeof removeGlobalShortcut === "function") {
-    removeGlobalShortcut("meta+g");
-    removeGlobalShortcut("/");
+  if (typeof removeGlobalShortcut === 'function') {
+    removeGlobalShortcut('meta+g')
+    removeGlobalShortcut('/')
   }
-});
+})
 </script>
 
 <template>

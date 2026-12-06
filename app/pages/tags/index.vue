@@ -1,67 +1,66 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from "@vueuse/core";
-import { computed, onMounted, ref } from "vue";
+import { useInfiniteScroll } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useContent } from "~/composables/content";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useContent } from '~/composables/content'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
 
 definePageMeta({
-  title: "Browse by Tags",
-});
+  title: 'Browse by Tags',
+})
 
-const { getAllTags } = useContent();
+const { getAllTags } = useContent()
 
-const itemsPerPage = 12;
-const displayLimit = ref(itemsPerPage);
+const itemsPerPage = 12
+const displayLimit = ref(itemsPerPage)
 
-const { data: rawTags, pending: tagsPending } = await getAllTags(displayLimit);
+const { data: rawTags, pending: tagsPending } = await getAllTags(displayLimit)
 
-const enrichedTags = computed(() => rawTags.value || []);
+const enrichedTags = computed(() => rawTags.value || [])
 
 const hasMoreContent = computed(() => {
   if (!rawTags.value)
-    return false;
-  return rawTags.value.length >= displayLimit.value;
-});
+    return false
+  return rawTags.value.length >= displayLimit.value
+})
 
 useInfiniteScroll(
-  typeof window !== "undefined"
+  typeof window !== 'undefined'
     ? window
     : null,
   () => {
     if (hasMoreContent.value && !tagsPending.value) {
-      displayLimit.value += itemsPerPage;
+      displayLimit.value += itemsPerPage
     }
   },
   {
     distance: 250,
     canLoadMore: () => hasMoreContent.value,
   },
-);
+)
 
 const { activeHoverText, startDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 onMounted(() => {
-  startDecryption("Explore Tags", "tags-badge");
-});
+  startDecryption('Explore Tags', 'tags-badge')
+})
 
-const config = useRuntimeConfig().public;
+const config = useRuntimeConfig().public
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const PAGE_TITLE = computed(() => "Browse by Tags");
+const PAGE_TITLE = computed(() => 'Browse by Tags')
 const PAGE_DESCRIPTION = computed(
   () => `Filter and explore technical articles, system architecture notes, and development guides by specific technologies, concepts, and keywords on ${siteName.value}.`,
-);
-const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/tags`);
-const PAGE_RSS_URL = "/tags/rss.xml";
+)
+const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/tags`)
+const PAGE_RSS_URL = '/tags/rss.xml'
 
 // Page-Specific Meta & Social Sharing Overrides
 useSeoMeta({
@@ -72,70 +71,69 @@ useSeoMeta({
   ogImageAlt: () => `${siteName.value} Tags Directory`,
   twitterTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   twitterDescription: () => PAGE_DESCRIPTION.value,
-});
+})
 
 useHead({
   link: [
     {
-      rel: "alternate",
-      type: "application/rss+xml",
-      title: () => `${siteName.value} — Tags RSS Feed`,
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: () => `${siteName.value} - Tags RSS Feed`,
       href: () => `${PAGE_CANONICAL_URL.value}/rss.xml`,
     },
   ],
-});
+})
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("NuxtSeo.takumi", {
+defineOgImage('NuxtSeo.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
-  tagline: "Engineering & Insights",
-  badge: "All Tags",
+  tagline: 'Engineering & Insights',
+  badge: 'All Tags',
   siteUrl: siteUrl.value,
   title: PAGE_TITLE.value,
   description: PAGE_DESCRIPTION.value,
-});
+})
 
 // Connected Schema.org Structured Data (CollectionPage + ItemList + Breadcrumbs)
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Tags", item: PAGE_CANONICAL_URL.value },
+      { name: 'Home', item: '/' },
+      { name: 'Tags', item: PAGE_CANONICAL_URL.value },
     ],
   }),
 
   {
-    "@type": "CollectionPage",
-    "@id": `${PAGE_CANONICAL_URL.value}/#collectionpage`,
-    "url": PAGE_CANONICAL_URL.value,
-    "name": PAGE_TITLE.value,
-    "description": PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": { "@id": `${siteUrl.value}/#organization` },
-    "mainEntity": { "@id": `${PAGE_CANONICAL_URL.value}/#tags-list` },
-    "inLanguage": "en-US",
+    '@type': 'CollectionPage',
+    '@id': `${PAGE_CANONICAL_URL.value}/#collectionpage`,
+    'url': PAGE_CANONICAL_URL.value,
+    'name': PAGE_TITLE.value,
+    'description': PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': { '@id': `${siteUrl.value}/#organization` },
+    'mainEntity': { '@id': `${PAGE_CANONICAL_URL.value}/#tags-list` },
+    'inLanguage': 'en-US',
   },
 
   {
-    "@type": "ItemList",
-    "@id": `${PAGE_CANONICAL_URL.value}/#tags-list`,
-    "name": "NodeWave Article Tags",
-    "numberOfItems": enrichedTags.value.length,
-    "itemListElement": enrichedTags.value.map((tag, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "url": `${siteUrl.value}/tags/${tag.slug}`,
-      "name": tag.name,
+    '@type': 'ItemList',
+    '@id': `${PAGE_CANONICAL_URL.value}/#tags-list`,
+    'name': 'NodeWave Article Tags',
+    'numberOfItems': enrichedTags.value.length,
+    'itemListElement': enrichedTags.value.map((tag, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'url': `${siteUrl.value}/tags/${tag.slug}`,
+      'name': tag.name,
     })),
   },
-]);
+])
 </script>
 
 <template>

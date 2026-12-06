@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import { useAnimatedBorder } from "~/composables/use-animated-border";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
-import { useTiltCard } from "~/composables/use-tilt-card";
+import { useAnimatedBorder } from '~/composables/use-animated-border'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
+import { useTiltCard } from '~/composables/use-tilt-card'
 
 type TaxonomyItem = {
-  name: string;
-  slug: string;
-  stem: string;
-  count?: number;
-  description?: string;
-  icon?: string;
-  color?: string;
-};
+  name: string
+  slug: string
+  stem: string
+  count?: number
+  description?: string
+  icon?: string
+  color?: string
+}
 
 const props = withDefaults(
   defineProps<{
-    item: TaxonomyItem;
-    fallbackIcon?: string;
-    typeLabel?: string;
+    item: TaxonomyItem
+    fallbackIcon?: string
+    typeLabel?: string
   }>(),
   {
-    fallbackIcon: "i-lucide-hash",
-    typeLabel: "tag",
+    fallbackIcon: 'i-lucide-hash',
+    typeLabel: 'tag',
   },
-);
+)
 
 const {
   elementRef: cardRef,
@@ -35,27 +35,27 @@ const {
   strengthX: 2,
   strengthY: 3,
   perspective: 1000,
-});
+})
 
-const { mouseX, mouseY, isHovered } = useAnimatedBorder(cardRef);
+const { mouseX, mouseY, isHovered } = useAnimatedBorder(cardRef)
 
 const { activeHoverText, startDecryption, clearDecryption } = useMatrixDecrypt({
   speed: 20,
   revealStep: 0.4,
-});
+})
 
 function onPointerMove(e: PointerEvent) {
-  tiltMove(e);
+  tiltMove(e)
 }
 
 function onPointerEnter() {
-  tiltEnter();
-  startDecryption(props.item.name, props.item.slug);
+  tiltEnter()
+  startDecryption(props.item.name, props.item.slug)
 }
 
 function onPointerLeave() {
-  tiltLeave();
-  clearDecryption(props.item.slug);
+  tiltLeave()
+  clearDecryption(props.item.slug)
 }
 </script>
 
@@ -151,7 +151,7 @@ function onPointerLeave() {
 
 <style scoped>
 .group::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;

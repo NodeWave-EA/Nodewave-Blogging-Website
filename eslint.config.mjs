@@ -1,7 +1,7 @@
-import antfu from '@antfu/eslint-config';
+import antfu from '@antfu/eslint-config'
 
 // @ts-check
-import withNuxt from './.nuxt/eslint.config.mjs';
+import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt(
   antfu({
@@ -34,7 +34,7 @@ export default withNuxt(
       indent: 2,
       experimental: true,
       quotes: 'single',
-      semi: true,
+      semi: false,
       overrides: {
         'style/comma-dangle': ['error', 'always-multiline'],
         'style/brace-style': ['error', '1tbs'],
@@ -45,6 +45,7 @@ export default withNuxt(
       '.nuxt',
       '.output',
       'dist',
+      '**public/**/BingSiteAuth.xml',
     ],
   }, {
     rules: {
@@ -98,4 +99,4 @@ export default withNuxt(
       'no-trailing-spaces': 'off',
     },
   }),
-);
+)

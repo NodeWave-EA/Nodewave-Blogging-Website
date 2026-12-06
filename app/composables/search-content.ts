@@ -1,3 +1,3 @@
 export function useSearchContent() {
-  return ref();
+  return ref()
 }

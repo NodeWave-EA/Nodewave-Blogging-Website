@@ -1,87 +1,85 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed } from 'vue'
 
 type OgImageProps = {
-  brand?: string;
-  tagline?: string;
-  badge?: string;
-  siteUrl?: string;
-  colorMode?: "light" | "dark";
-  bgImage?: string | null;
-  title?: string;
-  description?: string;
-  isPro?: boolean;
-  width?: number;
-  height?: number;
-};
+  brand?: string
+  tagline?: string
+  badge?: string
+  siteUrl?: string
+  colorMode?: 'light' | 'dark'
+  bgImage?: string | null
+  title?: string
+  description?: string
+  isPro?: boolean
+  width?: number
+  height?: number
+}
 
 const props = withDefaults(defineProps<OgImageProps>(), {
-  brand: "NodeWave",
-  tagline: "Smart IoT Solutions",
-  badge: "Curated Posts & Insights",
-  siteUrl: "nodewaveblog.vercel.app",
-  colorMode: "dark",
-  title: "Explore the latest curated posts and insights from NodeWave.",
+  brand: 'NodeWave',
+  tagline: 'Smart IoT Solutions',
+  badge: 'Curated Posts & Insights',
+  siteUrl: 'nodewaveblog.vercel.app',
+  colorMode: 'dark',
+  title: 'Explore the latest curated posts and insights from NodeWave.',
   description:
-    "Technical articles, software architecture guides, and engineering insights.",
+    'Technical articles, software architecture guides, and engineering insights.',
   bgImage: null,
   isPro: true,
   width: 1200,
   height: 630,
-});
+})
 
-const isDark = computed(() => props.colorMode === "dark");
+const isDark = computed(() => props.colorMode === 'dark')
 
 const palette = computed(() =>
   isDark.value
     ? {
-        bg: "#0a1615",
-        surface: "#112422",
-        border: "#1a3330",
-        text: "#fafafa",
-        muted: "#a1a1aa",
-        subtle: "#71717a",
-        primary: "#2dd4bf",
-        primarySoft: "rgba(20, 184, 166, 0.12)",
-        primaryBorder: "rgba(45, 212, 191, 0.28)",
-        gridLine: "rgba(255, 255, 255, 0.035)",
-        overlay: "rgba(10, 22, 21, 0.88)",
-        gradStart: "#2dd4bf",
-        gradMid: "#14b8a6",
-        gradEnd: "#0d9488",
+        bg: '#0a1615',
+        surface: '#112422',
+        border: '#1a3330',
+        text: '#fafafa',
+        muted: '#a1a1aa',
+        subtle: '#71717a',
+        primary: '#2dd4bf',
+        primarySoft: 'rgba(20, 184, 166, 0.12)',
+        primaryBorder: 'rgba(45, 212, 191, 0.28)',
+        gridLine: 'rgba(255, 255, 255, 0.035)',
+        overlay: 'rgba(10, 22, 21, 0.88)',
+        gradStart: '#2dd4bf',
+        gradMid: '#14b8a6',
+        gradEnd: '#0d9488',
       }
     : {
-        bg: "#eae4d7",
-        surface: "#e4ddd0",
-        border: "#d5cec0",
-        text: "#18181b",
-        muted: "#52525b",
-        subtle: "#71717a",
-        primary: "#0d9488",
-        primarySoft: "rgba(13, 148, 136, 0.1)",
-        primaryBorder: "rgba(13, 148, 136, 0.26)",
-        gridLine: "rgba(0, 0, 0, 0.04)",
-        overlay: "rgba(234, 228, 215, 0.9)",
-        gradStart: "#14b8a6",
-        gradMid: "#0d9488",
-        gradEnd: "#0f766e",
-      },
-);
+        bg: '#eae4d7',
+        surface: '#e4ddd0',
+        border: '#d5cec0',
+        text: '#18181b',
+        muted: '#52525b',
+        subtle: '#71717a',
+        primary: '#0d9488',
+        primarySoft: 'rgba(13, 148, 136, 0.1)',
+        primaryBorder: 'rgba(13, 148, 136, 0.26)',
+        gridLine: 'rgba(0, 0, 0, 0.04)',
+        overlay: 'rgba(234, 228, 215, 0.9)',
+        gradStart: '#14b8a6',
+        gradMid: '#0d9488',
+        gradEnd: '#0f766e',
+      })
 
 const titleFontSize = computed(() => {
-  const len = props.title?.length || 0;
+  const len = props.title?.length || 0
   if (len > 85)
-    return "44px";
+    return '44px'
   if (len > 60)
-    return "52px";
-  return "60px";
-});
+    return '52px'
+  return '60px'
+})
 
 const cleanHost = computed(() =>
-  props.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-);
+  props.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))
 
-const year = new Date().getFullYear();
+const year = new Date().getFullYear()
 </script>
 
 <template>

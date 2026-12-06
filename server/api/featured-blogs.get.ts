@@ -1,59 +1,58 @@
-import type { H3Event } from "h3";
-import type { BlogType } from "~/types";
+import type { H3Event } from 'h3'
+import type { BlogType } from '~/types'
 
 export default defineEventHandler(async (event: H3Event) => {
   // Set CORS headers for cross-site access from the main website
-  setResponseHeader(event, "Access-Control-Allow-Origin", "*");
-  setResponseHeader(event, "Access-Control-Allow-Methods", "GET");
+  setResponseHeader(event, 'Access-Control-Allow-Origin', '*')
+  setResponseHeader(event, 'Access-Control-Allow-Methods', 'GET')
 
   // Read requested limit parameter (default: 4)
-  const queryParams = getQuery(event);
-  const limit = Number(queryParams.limit) || 4;
+  const queryParams = getQuery(event)
+  const limit = Number(queryParams.limit) || 4
 
   // Fetch posts marked as featured
-  let blogs = await queryCollection(event, "blogs")
-    .where("published", "=", true)
-    .where("draft", "=", false)
-    .where("featured", "=", true)
-    .order("date", "DESC")
+  let blogs = await queryCollection(event, 'blogs')
+    .where('published', '=', true)
+    .where('draft', '=', false)
+    .where('featured', '=', true)
+    .order('date', 'DESC')
     .limit(limit)
-    .all() as BlogType[];
+    .all() as BlogType[]
 
-  // Full Fallback: If NO featured posts exist, fetch recent posts
   if (blogs.length === 0) {
-    blogs = await queryCollection(event, "blogs")
-      .where("published", "=", true)
-      .where("draft", "=", false)
-      .order("date", "DESC")
+    // Full Fallback: If NO featured posts exist, fetch recent posts
+    blogs = await queryCollection(event, 'blogs')
+      .where('published', '=', true)
+      .where('draft', '=', false)
+      .order('date', 'DESC')
       .limit(limit)
-      .all() as BlogType[];
-  }
-  // Partial Fallback: Top up with recent posts if fewer than limit exist
-  else if (blogs.length < limit) {
-    const existingSlugs = new Set(blogs.map(b => b.slug));
-    const remainingCount = limit - blogs.length;
+      .all() as BlogType[]
+  } else if (blogs.length < limit) {
+    // Partial Fallback: Top up with recent posts if fewer than limit exist
+    const existingSlugs = new Set(blogs.map(b => b.slug))
+    const remainingCount = limit - blogs.length
 
-    const recentBlogs = await queryCollection(event, "blogs")
-      .where("published", "=", true)
-      .where("draft", "=", false)
-      .order("date", "DESC")
+    const recentBlogs = await queryCollection(event, 'blogs')
+      .where('published', '=', true)
+      .where('draft', '=', false)
+      .order('date', 'DESC')
       .limit(limit + existingSlugs.size)
-      .all() as BlogType[];
+      .all() as BlogType[]
 
     const fallbackBlogs = recentBlogs
       .filter(b => !existingSlugs.has(b.slug))
-      .slice(0, remainingCount);
+      .slice(0, remainingCount)
 
     blogs = [
       ...blogs,
       ...fallbackBlogs,
-    ];
+    ]
   }
 
   // Enrich raw blog items
   const enrichedBlogs = await Promise.all(
     blogs.map(blog => enrichBlog(event, blog)),
-  );
+  )
 
   // Pick ONLY essential fields required for card rendering
   return enrichedBlogs.map(blog => ({
@@ -67,7 +66,7 @@ export default defineEventHandler(async (event: H3Event) => {
     category: blog.category,
     coverImage: blog.coverImage,
     readingTime: blog.meta?.readingTime?.text ?? null,
-    author: typeof blog.author === "object" && blog.author !== null
+    author: typeof blog.author === 'object' && blog.author !== null
       ? {
           name: blog.author.name,
           title: blog.author.title,
@@ -77,13 +76,13 @@ export default defineEventHandler(async (event: H3Event) => {
       : null,
     tags: Array.isArray(blog.tags)
       ? blog.tags.map(tag => ({
-          name: typeof tag === "object"
+          name: typeof tag === 'object'
             ? tag.name
             : tag,
-          slug: typeof tag === "object"
+          slug: typeof tag === 'object'
             ? tag.slug
             : tag,
         }))
       : [],
-  }));
-});
+  }))
+})

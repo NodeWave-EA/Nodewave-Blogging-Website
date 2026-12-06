@@ -123,7 +123,7 @@ repos:
     hooks:
       - id: commitlint
         stages: [commit-msg]
-        additional_dependencies: ["@commitlint/config-conventional"]
+        additional_dependencies: ['@commitlint/config-conventional']
 ```
 
 Create a commitlint.config.js in your project root:
@@ -131,30 +131,30 @@ Create a commitlint.config.js in your project root:
 ```javascript
 // commitlint.config.js
 module.exports = {
-  extends: ["@commitlint/config-conventional"],
+  extends: ['@commitlint/config-conventional'],
   rules: {
-    "type-enum": [
+    'type-enum': [
       2,
-      "always",
+      'always',
       [
-        "feat",
-        "fix",
-        "docs",
-        "style",
-        "refactor",
-        "perf",
-        "test",
-        "chore",
-        "build",
-        "ci",
-        "revert",
+        'feat',
+        'fix',
+        'docs',
+        'style',
+        'refactor',
+        'perf',
+        'test',
+        'chore',
+        'build',
+        'ci',
+        'revert',
       ],
     ],
-    "subject-case": [2, "always", "sentence-case"],
-    "subject-max-length": [2, "always", 100],
-    "body-max-line-length": [2, "always", 120],
+    'subject-case': [2, 'always', 'sentence-case'],
+    'subject-max-length': [2, 'always', 100],
+    'body-max-line-length': [2, 'always', 120],
   },
-};
+}
 ```
 
 Install the Hook

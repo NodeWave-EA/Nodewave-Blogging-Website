@@ -1,59 +1,58 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from 'vue'
 
 defineOptions({
-  name: "AppScrollToTop",
-});
+  name: 'AppScrollToTop',
+})
 
-const { isMotionReduced } = useReduceMotion();
+const { isMotionReduced } = useReduceMotion()
 
-const isVisible = ref(false);
-const scrollProgress = ref(0);
-let rafId: number | null = null;
+const isVisible = ref(false)
+const scrollProgress = ref(0)
+let rafId: number | null = null
 
 function computeScrollMetrics() {
-  rafId = null;
-  const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  rafId = null
+  const scrollTop = window.scrollY || document.documentElement.scrollTop || 0
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight
 
-  isVisible.value = scrollTop > 280;
+  isVisible.value = scrollTop > 280
 
   if (docHeight > 0) {
-    const ratio = Math.min(Math.max(scrollTop / docHeight, 0), 1);
-    scrollProgress.value = Math.round(ratio * 1000) / 10;
-  }
-  else {
-    scrollProgress.value = 0;
+    const ratio = Math.min(Math.max(scrollTop / docHeight, 0), 1)
+    scrollProgress.value = Math.round(ratio * 1000) / 10
+  } else {
+    scrollProgress.value = 0
   }
 }
 
 function scheduleScrollUpdate() {
   if (rafId !== null)
-    return;
-  rafId = window.requestAnimationFrame(computeScrollMetrics);
+    return
+  rafId = window.requestAnimationFrame(computeScrollMetrics)
 }
 
 function scrollToTopNode() {
   window.scrollTo({
     top: 0,
-    behavior: isMotionReduced.value ? "auto" : "smooth",
-  });
+    behavior: isMotionReduced.value ? 'auto' : 'smooth',
+  })
 }
 
 onMounted(() => {
-  window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
-  window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
-  computeScrollMetrics();
-});
+  window.addEventListener('scroll', scheduleScrollUpdate, { passive: true })
+  window.addEventListener('resize', scheduleScrollUpdate, { passive: true })
+  computeScrollMetrics()
+})
 
 onUnmounted(() => {
-  window.removeEventListener("scroll", scheduleScrollUpdate);
-  window.removeEventListener("resize", scheduleScrollUpdate);
+  window.removeEventListener('scroll', scheduleScrollUpdate)
+  window.removeEventListener('resize', scheduleScrollUpdate)
   if (rafId !== null) {
-    window.cancelAnimationFrame(rafId);
-    rafId = null;
+    window.cancelAnimationFrame(rafId)
+    rafId = null
   }
-});
+})
 </script>
 
 <template>

@@ -89,7 +89,7 @@ Run a basic list command to trigger this configuration menu:
 act -l
 ```
 
-### Choosing the Right Runner Size:
+### Choosing the Right Runner Size
 
 - **Micro (Default):** ~200MB image. Fast to download but contains almost no tools. You will manually have to install basics like `curl`, `git`, or languages inside your steps.
 - **Medium:** ~500MB+ image. Contains common build tools, Node.js, Python, and Docker dependencies. **(Highly Recommended for most devs)**.
@@ -135,7 +135,7 @@ act push
 
 ---
 
-## Step 4: Advanced Scenarios — Events, Secrets, and Artifacts
+## Step 4: Advanced Scenarios - Events, Secrets, and Artifacts
 
 Real pipelines are rarely as simple as a basic push. They rely on webhooks, secure deployment keys, and matrix configurations. Here is how to manage complex environments locally.
 

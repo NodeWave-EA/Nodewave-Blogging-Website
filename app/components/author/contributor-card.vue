@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { useAnimatedBorder } from "~/composables/use-animated-border";
-import { useTiltCard } from "~/composables/use-tilt-card";
+import { useAnimatedBorder } from '~/composables/use-animated-border'
+import { useTiltCard } from '~/composables/use-tilt-card'
 
-import type { BlogAuthor } from "~/types";
+import type { BlogAuthor } from '~/types'
 
 type AuthorCardItem = BlogAuthor & {
-  slug?: string;
-  color?: string;
-  count?: number;
-};
+  slug?: string
+  color?: string
+  count?: number
+}
 
 const props = defineProps<{
-  author: AuthorCardItem;
-  activeHoverText: Record<string, string>;
-}>();
+  author: AuthorCardItem
+  activeHoverText: Record<string, string>
+}>()
 
 const emit = defineEmits<{
-  startDecrypt: [text: string, key: string];
-  clearDecrypt: [key: string];
-}>();
+  startDecrypt: [text: string, key: string]
+  clearDecrypt: [key: string]
+}>()
 
 const {
   elementRef: cardRef,
@@ -30,20 +30,20 @@ const {
   strengthX: 2,
   strengthY: 3,
   perspective: 1000,
-});
+})
 
-const { mouseX, mouseY, isHovered } = useAnimatedBorder(cardRef);
+const { mouseX, mouseY, isHovered } = useAnimatedBorder(cardRef)
 
-const authorKey = computed(() => props.author.slug || props.author.stem || props.author.name);
+const authorKey = computed(() => props.author.slug || props.author.stem || props.author.name)
 
 function onPointerEnter() {
-  tiltEnter();
-  emit("startDecrypt", props.author.name, authorKey.value);
+  tiltEnter()
+  emit('startDecrypt', props.author.name, authorKey.value)
 }
 
 function onPointerLeave() {
-  tiltLeave();
-  emit("clearDecrypt", authorKey.value);
+  tiltLeave()
+  emit('clearDecrypt', authorKey.value)
 }
 </script>
 
@@ -221,7 +221,7 @@ function onPointerLeave() {
 
 <style scoped>
 .group::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;

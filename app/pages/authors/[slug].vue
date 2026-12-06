@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from "@vueuse/core";
-import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useInfiniteScroll } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useContent } from "~/composables/content";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useContent } from '~/composables/content'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
 
 definePageMeta({
-  title: "Contributor Profile",
-});
+  title: 'Contributor Profile',
+})
 
-const route = useRoute();
-const authorSlug = computed(() => String(route.params.slug || ""));
+const route = useRoute()
+const authorSlug = computed(() => String(route.params.slug || ''))
 
-const { getAuthorBySlug, getAuthorBlogs } = useContent();
+const { getAuthorBySlug, getAuthorBlogs } = useContent()
 
-const itemsPerPage = 12;
-const displayLimit = ref(itemsPerPage);
+const itemsPerPage = 12
+const displayLimit = ref(itemsPerPage)
 
 const [
   { data: author, pending: authorPending, error: authorError },
@@ -26,227 +26,225 @@ const [
 ] = await Promise.all([
   getAuthorBySlug(authorSlug),
   getAuthorBlogs(authorSlug, displayLimit),
-]);
+])
 
 // Prevent soft-404 indexing when an author slug does not exist
 if (!author.value && !authorError.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: "Author not found",
+    statusMessage: 'Author not found',
     message: `The author with slug "${authorSlug.value}" could not be found.`,
     fatal: true,
-  });
+  })
 }
 
-const blogs = computed(() => rawBlogs.value || []);
+const blogs = computed(() => rawBlogs.value || [])
 
 const hasMoreContent = computed(() => {
   if (!rawBlogs.value || rawBlogs.value.length === 0)
-    return false;
-  return rawBlogs.value.length >= displayLimit.value;
-});
+    return false
+  return rawBlogs.value.length >= displayLimit.value
+})
 
 useInfiniteScroll(
-  typeof window !== "undefined"
+  typeof window !== 'undefined'
     ? window
     : null,
   () => {
     if (hasMoreContent.value && !blogsPending.value) {
-      displayLimit.value += itemsPerPage;
+      displayLimit.value += itemsPerPage
     }
   },
   {
     distance: 250,
     canLoadMore: () => hasMoreContent.value,
   },
-);
+)
 
 const { activeHoverText, startDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 onMounted(() => {
   if (author.value?.title) {
-    startDecryption(author.value.title, "author-title");
+    startDecryption(author.value.title, 'author-title')
   }
-});
+})
 
 function getSocialPlatformMeta(platform: string) {
-  const platforms: Record<string, { icon: string; style: Record<string, string> }> = {
+  const platforms: Record<string, { icon: string, style: Record<string, string> }> = {
     github: {
-      icon: "i-simple-icons-github",
-      style: { "--social-hover-color": "currentColor", "--social-bg": "rgba(128, 128, 128, 0.14)" },
+      icon: 'i-simple-icons-github',
+      style: { '--social-hover-color': 'currentColor', '--social-bg': 'rgba(128, 128, 128, 0.14)' },
     },
     twitter: {
-      icon: "i-simple-icons-x",
-      style: { "--social-hover-color": "currentColor", "--social-bg": "rgba(128, 128, 128, 0.14)" },
+      icon: 'i-simple-icons-x',
+      style: { '--social-hover-color': 'currentColor', '--social-bg': 'rgba(128, 128, 128, 0.14)' },
     },
     x: {
-      icon: "i-simple-icons-x",
-      style: { "--social-hover-color": "currentColor", "--social-bg": "rgba(128, 128, 128, 0.14)" },
+      icon: 'i-simple-icons-x',
+      style: { '--social-hover-color': 'currentColor', '--social-bg': 'rgba(128, 128, 128, 0.14)' },
     },
     linkedin: {
-      icon: "i-simple-icons-linkedin",
-      style: { "--social-hover-color": "#0077b5", "--social-bg": "rgba(0, 119, 181, 0.12)" },
+      icon: 'i-simple-icons-linkedin',
+      style: { '--social-hover-color': '#0077b5', '--social-bg': 'rgba(0, 119, 181, 0.12)' },
     },
-  };
+  }
 
   return platforms[platform.toLowerCase()] || {
-    icon: "i-lucide-link",
-    style: { "--social-hover-color": "var(--ui-primary)", "--social-bg": "color-mix(in srgb, var(--ui-primary) 12%, transparent)" },
-  };
+    icon: 'i-lucide-link',
+    style: { '--social-hover-color': 'var(--ui-primary)', '--social-bg': 'color-mix(in srgb, var(--ui-primary) 12%, transparent)' },
+  }
 }
 
-const config = useRuntimeConfig().public;
+const config = useRuntimeConfig().public
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const resolvedSlug = computed(() => author.value?.slug || authorSlug.value);
-const PAGE_TITLE = computed(() => `${author.value?.name || "Author"} Profile`);
+const resolvedSlug = computed(() => author.value?.slug || authorSlug.value)
+const PAGE_TITLE = computed(() => `${author.value?.name || 'Author'} Profile`)
 const PAGE_DESCRIPTION = computed(
-  () => author.value?.description || `Explore the profile of ${author.value?.name || "this author"} and discover their contributions on ${siteName.value}.`,
-);
-const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/authors/${resolvedSlug.value}`);
-const AUTHOR_RSS_URL = computed(() => `/authors/${resolvedSlug.value}/rss.xml`);
+  () => author.value?.description || `Explore the profile of ${author.value?.name || 'this author'} and discover their contributions on ${siteName.value}.`,
+)
+const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/authors/${resolvedSlug.value}`)
+const AUTHOR_RSS_URL = computed(() => `/authors/${resolvedSlug.value}/rss.xml`)
 
 const authorAvatarUrl = computed(() => {
-  const src = author.value?.avatar?.src;
+  const src = author.value?.avatar?.src
   if (!src)
-    return `${siteUrl.value}/avatar.png`;
-  return src.startsWith("http")
+    return `${siteUrl.value}/avatar.png`
+  return src.startsWith('http')
     ? src
-    : `${siteUrl.value}${src}`;
-});
+    : `${siteUrl.value}${src}`
+})
 
 const socialUrls = computed(() => {
-  const urls: string[] = [];
+  const urls: string[] = []
   if (author.value?.website)
-    urls.push(author.value.website);
+    urls.push(author.value.website)
   if (author.value?.company?.website)
-    urls.push(author.value.company.website);
+    urls.push(author.value.company.website)
   if (author.value?.socialLinks) {
     author.value.socialLinks.forEach((link) => {
       if (link.url)
-        urls.push(link.url);
-    });
+        urls.push(link.url)
+    })
   }
-  return Array.from(new Set(urls));
-});
+  return Array.from(new Set(urls))
+})
 
 const twitterCreatorHandle = computed(() => {
   const twitterLink = author.value?.socialLinks?.find(
-    l => l.platform.toLowerCase() === "twitter" || l.platform.toLowerCase() === "x",
-  )?.url;
+    l => l.platform.toLowerCase() === 'twitter' || l.platform.toLowerCase() === 'x',
+  )?.url
   if (!twitterLink)
-    return undefined;
-  const match = twitterLink.match(/(?:twitter\.com|x\.com)\/(@?\w+)/i);
+    return undefined
+  const match = twitterLink.match(/(?:twitter\.com|x\.com)\/(@?\w+)/i)
   if (!match?.[1])
-    return undefined;
-  return match[1].startsWith("@")
+    return undefined
+  return match[1].startsWith('@')
     ? match[1]
-    : `@${match[1]}`;
-});
+    : `@${match[1]}`
+})
 
 // Page-Specific Meta & Social Sharing Overrides
 useSeoMeta({
   title: () => PAGE_TITLE.value,
   description: () => PAGE_DESCRIPTION.value,
-  author: () => author.value?.name || "",
+  author: () => author.value?.name || '',
 
   // Open Graph Profile Overrides
-  ogType: "profile",
+  ogType: 'profile',
   ogTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   ogDescription: () => PAGE_DESCRIPTION.value,
-  ogImageAlt: () => author.value?.name || "Author Avatar",
+  ogImageAlt: () => author.value?.name || 'Author Avatar',
 
-  profileFirstName: () => author.value?.name?.split(" ")[0] || "",
-  profileLastName: () => author.value?.name?.split(" ").slice(1).join(" ") || "",
+  profileFirstName: () => author.value?.name?.split(' ')[0] || '',
+  profileLastName: () => author.value?.name?.split(' ').slice(1).join(' ') || '',
   profileUsername: () => resolvedSlug.value,
 
   // Twitter Overrides
   twitterTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   twitterDescription: () => PAGE_DESCRIPTION.value,
   twitterCreator: () => twitterCreatorHandle.value,
-});
+})
 
 useHead({
   link: [
     {
-      rel: "alternate",
-      type: "application/rss+xml",
-      title: () => `${siteName.value} — ${author.value?.name || "Author"} RSS Feed`,
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: () => `${siteName.value} - ${author.value?.name || 'Author'} RSS Feed`,
       href: () => `${PAGE_CANONICAL_URL.value}/rss.xml`,
     },
   ],
-});
+})
 
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Authors", item: "/authors" },
+      { name: 'Home', item: '/' },
+      { name: 'Authors', item: '/authors' },
       {
-        name: () => author.value?.name || "Author Profile",
+        name: () => author.value?.name || 'Author Profile',
         item: () => PAGE_CANONICAL_URL.value,
       },
     ],
   }),
 
   {
-    "@type": "ProfilePage",
-    "@id": `${PAGE_CANONICAL_URL.value}/#profilepage`,
-    "url": PAGE_CANONICAL_URL.value,
-    "name": PAGE_TITLE.value,
-    "description": PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "mainEntity": { "@id": `${PAGE_CANONICAL_URL.value}/#author` },
-    "hasPart": { "@id": `${PAGE_CANONICAL_URL.value}/#author-articles` },
-    "inLanguage": "en-US",
+    '@type': 'ProfilePage',
+    '@id': `${PAGE_CANONICAL_URL.value}/#profilepage`,
+    'url': PAGE_CANONICAL_URL.value,
+    'name': PAGE_TITLE.value,
+    'description': PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'mainEntity': { '@id': `${PAGE_CANONICAL_URL.value}/#author` },
+    'hasPart': { '@id': `${PAGE_CANONICAL_URL.value}/#author-articles` },
+    'inLanguage': 'en-US',
   },
 
   definePerson({
-    "@id": `${PAGE_CANONICAL_URL.value}/#author`,
-    "name": author.value?.name || "Contributor",
-    "jobTitle": author.value?.title,
-    "description": author.value?.description,
-    "image": authorAvatarUrl.value,
-    "url": PAGE_CANONICAL_URL.value,
-    "sameAs": socialUrls.value,
-    "worksFor": author.value?.company
+    '@id': `${PAGE_CANONICAL_URL.value}/#author`,
+    'name': author.value?.name || 'Contributor',
+    'jobTitle': author.value?.title,
+    'description': author.value?.description,
+    'image': authorAvatarUrl.value,
+    'url': PAGE_CANONICAL_URL.value,
+    'sameAs': socialUrls.value,
+    'worksFor': author.value?.company
       ? {
-          "@type": "Organization",
-          "name": author.value.company.name,
-          "url": author.value.company.website,
+          '@type': 'Organization',
+          'name': author.value.company.name,
+          'url': author.value.company.website,
         }
       : undefined,
   }),
 
   {
-    "@type": "ItemList",
-    "@id": `${PAGE_CANONICAL_URL.value}/#author-articles`,
-    "name": `Articles by ${author.value?.name || "Author"}`,
-    "numberOfItems": blogs.value.length,
-    "itemListElement": blogs.value.map((blog, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "url": `${siteUrl.value}${blog.path}`,
-      "name": blog.title,
+    '@type': 'ItemList',
+    '@id': `${PAGE_CANONICAL_URL.value}/#author-articles`,
+    'name': `Articles by ${author.value?.name || 'Author'}`,
+    'numberOfItems': blogs.value.length,
+    'itemListElement': blogs.value.map((blog, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'url': `${siteUrl.value}${blog.path}`,
+      'name': blog.title,
     })),
   },
-]);
+])
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
 if (author.value) {
-  defineOgImage("Author.takumi", {
+  defineOgImage('Author.takumi', {
     colorMode: ogColorMode.value,
     brand: siteName.value,
     siteUrl: siteUrl.value,
@@ -258,7 +256,7 @@ if (author.value) {
     slug: resolvedSlug.value,
     avatar: author.value.avatar?.src,
     articleCount: blogs.value.length,
-  });
+  })
 }
 </script>
 
@@ -353,12 +351,12 @@ if (author.value) {
         <!-- Info Block -->
         <div class="flex-1 space-y-4 max-w-2xl min-w-0 w-full">
           <div class="min-w-0">
-            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight mb-2 text-center md:text-left break-words">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight mb-2 text-center md:text-left wrap-break-word">
               {{ author.name }}
             </h1>
 
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-2 text-sm sm:text-base md:text-lg font-medium text-neutral-600 dark:text-neutral-400 font-mono min-w-0">
-              <span class="break-words">{{ activeHoverText["author-title"] || author.title }}</span>
+              <span class="wrap-break-word">{{ activeHoverText["author-title"] || author.title }}</span>
 
               <template v-if="author.company">
                 <span class="text-neutral-300 dark:text-neutral-700 hidden md:inline" aria-hidden="true">|</span>
@@ -402,7 +400,7 @@ if (author.value) {
             </div>
           </div>
 
-          <p v-if="author.description" class="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed text-center md:text-left break-words">
+          <p v-if="author.description" class="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed text-center md:text-left wrap-break-word">
             {{ author.description }}
           </p>
 

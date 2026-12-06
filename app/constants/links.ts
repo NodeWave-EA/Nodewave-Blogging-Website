@@ -1,122 +1,122 @@
-import { siteConfig } from "~/app.meta";
+import { siteConfig } from '~/app.meta'
 
-import type { Link } from "~/types";
+import type { Link } from '~/types'
 
 export type FooterLinkGroup = {
-  title: string;
-  links: Array<Link & { external?: boolean }>;
-};
+  title: string
+  links: Array<Link & { external?: boolean }>
+}
 
 export const navLinks: Link[] = [
   {
-    label: "Home",
-    to: "/",
-    icon: "i-line-md-home",
+    label: 'Home',
+    to: '/',
+    icon: 'i-line-md-home',
   },
   {
-    label: "blogs",
-    to: "/blogs",
-    icon: "i-lucide-files",
+    label: 'blogs',
+    to: '/blogs',
+    icon: 'i-lucide-files',
   },
   {
-    label: "authors",
-    to: "/authors",
-    icon: "i-lucide-users",
+    label: 'authors',
+    to: '/authors',
+    icon: 'i-lucide-users',
   },
   {
-    label: "categories",
-    to: "/categories",
-    icon: "i-lucide-folder-tree",
+    label: 'categories',
+    to: '/categories',
+    icon: 'i-lucide-folder-tree',
   },
   {
-    label: "tags",
-    to: "/tags",
-    icon: "i-lucide-tags",
+    label: 'tags',
+    to: '/tags',
+    icon: 'i-lucide-tags',
   },
   {
-    label: "search",
-    to: "/search",
-    icon: "i-line-md-search",
+    label: 'search',
+    to: '/search',
+    icon: 'i-line-md-search',
   },
-];
+]
 
 export const footerLinkGroups: FooterLinkGroup[] = [
   {
-    title: "Navigation",
+    title: 'Navigation',
     links: [
       {
-        label: "Home",
-        to: "/",
-        icon: "i-line-md-home",
+        label: 'Home',
+        to: '/',
+        icon: 'i-line-md-home',
       },
       {
-        label: "Articles",
-        to: "/blogs",
-        icon: "i-lucide-files",
+        label: 'Articles',
+        to: '/blogs',
+        icon: 'i-lucide-files',
       },
       {
-        label: "Global Search",
-        to: "/search",
-        icon: "i-line-md-search",
+        label: 'Global Search',
+        to: '/search',
+        icon: 'i-line-md-search',
       },
     ],
   },
   {
-    title: "Directory",
+    title: 'Directory',
     links: [
       {
-        label: "Categories",
-        to: "/categories",
-        icon: "i-lucide-folder-tree",
+        label: 'Categories',
+        to: '/categories',
+        icon: 'i-lucide-folder-tree',
       },
       {
-        label: "Topic Tags",
-        to: "/tags",
-        icon: "i-lucide-tags",
+        label: 'Topic Tags',
+        to: '/tags',
+        icon: 'i-lucide-tags',
       },
       {
-        label: "Authors",
-        to: "/authors",
-        icon: "i-lucide-users",
+        label: 'Authors',
+        to: '/authors',
+        icon: 'i-lucide-users',
       },
     ],
   },
   {
-    title: "Resources",
+    title: 'Resources',
     links: [
       {
-        label: "RSS Feed",
-        to: "/rss.xml",
-        icon: "i-lucide-rss",
+        label: 'RSS Feed',
+        to: '/rss.xml',
+        icon: 'i-lucide-rss',
         external: true,
       },
       {
-        label: "GitHub",
+        label: 'GitHub',
         to: siteConfig.social.github,
-        icon: "i-line-md-github-loop",
+        icon: 'i-line-md-github-loop',
         external: true,
       },
       // Nodewave Website
       {
-        label: "Nodewave",
+        label: 'Nodewave',
         to: siteConfig.company.website,
-        icon: "i-line-md-home",
+        icon: 'i-line-md-home',
         external: true,
       },
       // Nuxt Studio
       {
-        label: "Editor",
-        to: "/editor",
-        icon: "i-line-md-edit",
+        label: 'Editor',
+        to: '/editor',
+        icon: 'i-line-md-edit',
       },
     ],
   },
-];
+]
 
 export const socialLinks: Link[] = [
   {
-    label: "GitHub",
+    label: 'GitHub',
     to: siteConfig.social.github,
-    icon: "i-line-md-github-loop",
+    icon: 'i-line-md-github-loop',
   },
-];
+]

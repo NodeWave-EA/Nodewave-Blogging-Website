@@ -46,7 +46,7 @@ Let’s be honest. If you are coming from a Linux or macOS background, opening u
 
 You miss the instant, predictive text of `fish`, the robust history search of `zsh`, and the effortless subcommand completions of a well-tuned `bash` setup. Out of the box, PowerShell’s tab-completion feels slow, and its visual feedback is... lacking.
 
-But here is the secret: **PowerShell is secretly an absolute powerhouse of customizability.** With a few modern modules and a slick profile configuration, you can make `pwsh` look, feel, and behave exactly like a premium Bash/Zsh environment—all while retaining PowerShell's insane object-oriented pipeline capabilities.
+But here is the secret: **PowerShell is secretly an absolute powerhouse of customizability.** With a few modern modules and a slick profile configuration, you can make `pwsh` look, feel, and behave exactly like a premium Bash/Zsh environment-all while retaining PowerShell's insane object-oriented pipeline capabilities.
 
 Here is how to build the ultimate Bash-ified PowerShell experience.
 
@@ -86,7 +86,7 @@ Set-PSReadLineKeyHandler -Chord 'Ctrl+Space' -Function MenuComplete
 
 ```
 
-### What this gives you:
+### What this gives you
 
 - **Inline History Predictions:** As you type, `pwsh` will look through your command history and visually suggest the rest of the command in gray text. Press the **Right Arrow** to accept it.
 - **Zsh-style Menus:** Hit `Ctrl + Space` to open an interactive grid menu of all available completions right in your terminal buffer.
@@ -104,7 +104,7 @@ winget install rsteube.carapace
 
 ```
 
-2. Add the initialization logic to your `$PROFILE`:
+1. Add the initialization logic to your `$PROFILE`:
 
 ```powershell
 # Initialize Carapace completions for PowerShell
@@ -130,7 +130,7 @@ Install-Module PSFzf -Scope CurrentUser -Force
 
 ```
 
-2. Add this to your `$PROFILE`:
+1. Add this to your `$PROFILE`:
 
 ```powershell
 Import-Module PSFzf

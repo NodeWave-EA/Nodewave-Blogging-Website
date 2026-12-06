@@ -1,81 +1,81 @@
-import { defineCollection, defineContentConfig } from "@nuxt/content";
+import { defineCollection, defineContentConfig } from '@nuxt/content'
 
-import { authorSchema, blogSchema, categorySchema, tagSchema } from "./app/types";
+import { authorSchema, blogSchema, categorySchema, tagSchema } from './app/types'
 
 export default defineContentConfig({
   collections: {
     blogs: defineCollection({
-      type: "page",
-      source: "blogs/**/*.md",
+      type: 'page',
+      source: 'blogs/**/*.md',
       schema: blogSchema,
       indexes: [
         {
-          columns: ["date"],
+          columns: ['date'],
         },
         {
-          columns: ["draft"],
+          columns: ['draft'],
         },
         {
-          columns: ["published"],
+          columns: ['published'],
         },
         {
-          columns: ["featured"],
+          columns: ['featured'],
         },
         {
-          columns: ["published", "date"],
+          columns: ['published', 'date'],
         },
         {
-          columns: ["draft", "featured"],
+          columns: ['draft', 'featured'],
         },
       ],
     }),
     authors: defineCollection({
-      type: "data",
-      source: "authors/**/*.yml",
+      type: 'data',
+      source: 'authors/**/*.yml',
       schema: authorSchema,
       indexes: [
         {
-          columns: ["name"],
+          columns: ['name'],
         },
         {
-          columns: ["slug"],
+          columns: ['slug'],
         },
         {
-          columns: ["name", "slug"],
+          columns: ['name', 'slug'],
         },
       ],
     }),
     tags: defineCollection({
-      type: "data",
-      source: "tags/**/*.yml",
+      type: 'data',
+      source: 'tags/**/*.yml',
       schema: tagSchema,
       indexes: [
         {
-          columns: ["name"],
+          columns: ['name'],
         },
         {
-          columns: ["slug"],
+          columns: ['slug'],
         },
         {
-          columns: ["name", "slug"],
+          columns: ['name', 'slug'],
         },
       ],
     }),
     categories: defineCollection({
-      type: "data",
-      source: "categories/**/*.yml",
+      type: 'data',
+      source: 'categories/**/*.yml',
       schema: categorySchema,
       indexes: [
         {
-          columns: ["name"],
+          columns: ['name'],
         },
         {
-          columns: ["slug"],
+          columns: ['slug'],
         },
         {
-          columns: ["name", "slug"],
+          columns: ['name', 'slug'],
         },
       ],
     }),
   },
-});
+})

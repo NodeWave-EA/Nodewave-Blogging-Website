@@ -1,25 +1,25 @@
 <script lang="ts" setup>
-import type { ContentSurroundLink } from "@nuxt/ui";
-import type { BlogAuthor, BlogTag, BlogType } from "~/types";
+import type { ContentSurroundLink } from '@nuxt/ui'
+import type { BlogAuthor, BlogTag, BlogType } from '~/types'
 
 defineOptions({
-  name: "BlogDetailPage",
-});
+  name: 'BlogDetailPage',
+})
 
 definePageMeta({
-  layout: "blog",
-});
+  layout: 'blog',
+})
 
-const { logger } = useLogger({ context: "BlogDetailPage" });
-const route = useRoute();
-const runtimeConfig = useRuntimeConfig().public;
+const { logger } = useLogger({ context: 'BlogDetailPage' })
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig().public
 
-const { scrollProgress } = useReadingProgress();
-const { isMotionReduced } = useReduceMotion();
-const { getBlogBySlug, getSurroundingBlogs } = useContent();
+const { scrollProgress } = useReadingProgress()
+const { isMotionReduced } = useReduceMotion()
+const { getBlogBySlug, getSurroundingBlogs } = useContent()
 
-const slug = computed(() => String(route.params.slug || ""));
-const blogPath = computed(() => route.path);
+const slug = computed(() => String(route.params.slug || ''))
+const blogPath = computed(() => route.path)
 
 // Content Fetching & 404 Guard
 const [
@@ -28,265 +28,262 @@ const [
 ] = await Promise.all([
   getBlogBySlug(slug),
   getSurroundingBlogs(blogPath),
-]);
+])
 
-const isLoading = computed(() => blogLoading.value || surroundLoading.value);
-const fetchError = computed(() => blogError.value || surroundError.value);
+const isLoading = computed(() => blogLoading.value || surroundLoading.value)
+const fetchError = computed(() => blogError.value || surroundError.value)
 
-const currentBlog = computed(() => blogQueryResult.value as unknown as BlogType | null);
-const surroundingBlog = computed(() => (surroundQueryResult.value || []) as unknown as ContentSurroundLink[]);
+const currentBlog = computed(() => blogQueryResult.value as unknown as BlogType | null)
+const surroundingBlog = computed(() => (surroundQueryResult.value || []) as unknown as ContentSurroundLink[])
 
 if (!currentBlog.value && !blogError.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: "Blog not found",
+    statusMessage: 'Blog not found',
     message: `The blog with slug "${slug.value}" could not be found.`,
     fatal: true,
-  });
+  })
 }
 
 // Derived Content, Dates & Editorial Helpers
-const blogAuthor = computed(() => (currentBlog.value?.author || null) as unknown as BlogAuthor | null);
-const blogTags = computed(() => (currentBlog.value?.tags || []) as unknown as BlogTag[]);
-const categorySlug = computed(() => currentBlog.value?.category || "general");
+const blogAuthor = computed(() => (currentBlog.value?.author || null) as unknown as BlogAuthor | null)
+const blogTags = computed(() => (currentBlog.value?.tags || []) as unknown as BlogTag[])
+const categorySlug = computed(() => currentBlog.value?.category || 'general')
 
-const tocLinks = computed(() => currentBlog.value?.body?.toc?.links || []);
-const hasToc = computed(() => tocLinks.value.length > 0);
+const tocLinks = computed(() => currentBlog.value?.body?.toc?.links || [])
+const hasToc = computed(() => tocLinks.value.length > 0)
 
 // Mobile TOC disclosure state & post-collapse anchor alignment
-const isTocOpen = ref(false);
-const tocWrapperRef = useTemplateRef<HTMLElement>("tocWrapper");
-const isHeaderVisible = useState<boolean>("blog-header-visible", () => true);
+const isTocOpen = ref(false)
+const tocWrapperRef = useTemplateRef<HTMLElement>('tocWrapper')
+const isHeaderVisible = useState<boolean>('blog-header-visible', () => true)
 
 function resolveHashTarget(hash: string): HTMLElement | null {
-  if (!hash || !hash.startsWith("#"))
-    return null;
+  if (!hash || !hash.startsWith('#'))
+    return null
 
-  const rawId = hash.slice(1);
+  const rawId = hash.slice(1)
   if (!rawId)
-    return null;
+    return null
 
-  const decodedId = decodeURIComponent(rawId);
+  const decodedId = decodeURIComponent(rawId)
   return (
     document.getElementById(decodedId)
     || document.getElementById(rawId)
     || document.querySelector<HTMLElement>(`[id="${CSS.escape(decodedId)}"]`)
-  );
+  )
 }
 
 function getMobileTocBarHeight(): number {
   if (window.innerWidth >= 1024)
-    return 0;
+    return 0
 
-  const tocNav = tocWrapperRef.value?.querySelector<HTMLElement>("nav");
+  const tocNav = tocWrapperRef.value?.querySelector<HTMLElement>('nav')
   if (!tocNav)
-    return 0;
+    return 0
 
-  return tocNav.getBoundingClientRect().height;
+  return tocNav.getBoundingClientRect().height
 }
 
 async function waitForTocCollapse(wasOpen: boolean): Promise<void> {
-  await nextTick();
+  await nextTick()
   if (!wasOpen || window.innerWidth >= 1024)
-    return;
+    return
 
-  const tocNav = tocWrapperRef.value?.querySelector<HTMLElement>("nav");
+  const tocNav = tocWrapperRef.value?.querySelector<HTMLElement>('nav')
   if (!tocNav)
-    return;
+    return
 
   await new Promise<void>((resolve) => {
-    const start = performance.now();
-    let prevHeight = tocNav.getBoundingClientRect().height;
-    let stableFrames = 0;
+    const start = performance.now()
+    let prevHeight = tocNav.getBoundingClientRect().height
+    let stableFrames = 0
 
     function checkSettled() {
-      const currentHeight = tocNav!.getBoundingClientRect().height;
+      const currentHeight = tocNav!.getBoundingClientRect().height
       if (Math.abs(currentHeight - prevHeight) < 0.5 && currentHeight < 90) {
-        stableFrames++;
-      }
-      else {
-        stableFrames = 0;
+        stableFrames++
+      } else {
+        stableFrames = 0
       }
 
-      prevHeight = currentHeight;
+      prevHeight = currentHeight
 
       if (stableFrames >= 2 || performance.now() - start > 350) {
-        resolve();
-        return;
+        resolve()
+        return
       }
 
-      window.requestAnimationFrame(checkSettled);
+      window.requestAnimationFrame(checkSettled)
     }
 
-    window.requestAnimationFrame(checkSettled);
-  });
+    window.requestAnimationFrame(checkSettled)
+  })
 }
 
 async function scrollToTocAnchor(hash: string) {
-  const wasTocOpen = isTocOpen.value;
-  isTocOpen.value = false;
+  const wasTocOpen = isTocOpen.value
+  isTocOpen.value = false
 
-  await waitForTocCollapse(wasTocOpen);
+  await waitForTocCollapse(wasTocOpen)
 
-  const targetEl = resolveHashTarget(hash);
+  const targetEl = resolveHashTarget(hash)
   if (!targetEl)
-    return;
+    return
 
-  const currentScrollY = window.scrollY || 0;
-  const rawTargetY = currentScrollY + targetEl.getBoundingClientRect().top;
-  const tocHeight = getMobileTocBarHeight();
-  const breathingRoom = 16;
+  const currentScrollY = window.scrollY || 0
+  const rawTargetY = currentScrollY + targetEl.getBoundingClientRect().top
+  const tocHeight = getMobileTocBarHeight()
+  const breathingRoom = 16
 
   // Determine whether scrolling down (header hides) or scrolling up (header appears)
-  const willScrollDown = rawTargetY - (tocHeight + breathingRoom) > currentScrollY + 10;
-  const headerEl = document.querySelector<HTMLElement>("header");
+  const willScrollDown = rawTargetY - (tocHeight + breathingRoom) > currentScrollY + 10
+  const headerEl = document.querySelector<HTMLElement>('header')
   const headerHeight = !willScrollDown && headerEl
     ? headerEl.getBoundingClientRect().height
-    : 0;
+    : 0
 
-  const stickyOffset = headerHeight + tocHeight + breathingRoom;
-  const targetTop = Math.max(0, rawTargetY - stickyOffset);
+  const stickyOffset = headerHeight + tocHeight + breathingRoom
+  const targetTop = Math.max(0, rawTargetY - stickyOffset)
 
-  isHeaderVisible.value = !willScrollDown || targetTop <= 48;
+  isHeaderVisible.value = !willScrollDown || targetTop <= 48
 
   if (window.location.hash !== hash) {
-    window.history.replaceState(window.history.state, "", hash);
+    window.history.replaceState(window.history.state, '', hash)
   }
 
   window.scrollTo({
     top: targetTop,
-    behavior: isMotionReduced.value ? "auto" : "smooth",
-  });
+    behavior: isMotionReduced.value ? 'auto' : 'smooth',
+  })
 }
 
 function handleAnchorClick(event: MouseEvent) {
-  const target = event.target as HTMLElement | null;
-  const anchor = target?.closest("a");
+  const target = event.target as HTMLElement | null
+  const anchor = target?.closest('a')
   if (!anchor)
-    return;
+    return
 
-  const href = anchor.getAttribute("href");
-  if (!href || !href.startsWith("#"))
-    return;
+  const href = anchor.getAttribute('href')
+  if (!href || !href.startsWith('#'))
+    return
 
   // Intercept in capture phase before NuxtLink triggers router.push scrollBehavior
-  event.preventDefault();
-  event.stopPropagation();
-  void scrollToTocAnchor(href);
+  event.preventDefault()
+  event.stopPropagation()
+  void scrollToTocAnchor(href)
 }
 
 onMounted(() => {
   if (route.hash) {
-    void scrollToTocAnchor(route.hash);
+    void scrollToTocAnchor(route.hash)
   }
-});
+})
 
 watch(
   () => route.hash,
   (newHash) => {
-    isTocOpen.value = false;
+    isTocOpen.value = false
     if (newHash) {
-      void scrollToTocAnchor(newHash);
+      void scrollToTocAnchor(newHash)
     }
   },
-);
+)
 
 function parseDateSafe(value?: string | Date | null): Date | null {
   if (!value)
-    return null;
+    return null
   const parsed = value instanceof Date
     ? value
-    : new Date(value);
+    : new Date(value)
   return Number.isNaN(parsed.getTime())
     ? null
-    : parsed;
+    : parsed
 }
 
-const utcDateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "long",
-  day: "2-digit",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const utcDateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: '2-digit',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
-const shortUtcDateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const shortUtcDateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
-const publishedDateObj = computed(() => parseDateSafe(currentBlog.value?.date));
-const updatedDateObj = computed(() => parseDateSafe(currentBlog.value?.updatedAt));
+const publishedDateObj = computed(() => parseDateSafe(currentBlog.value?.date))
+const updatedDateObj = computed(() => parseDateSafe(currentBlog.value?.updatedAt))
 
-const publishedIsoDate = computed(() => publishedDateObj.value?.toISOString() || "");
-const modifiedIsoDate = computed(() => updatedDateObj.value?.toISOString() || publishedIsoDate.value);
+const publishedIsoDate = computed(() => publishedDateObj.value?.toISOString() || '')
+const modifiedIsoDate = computed(() => updatedDateObj.value?.toISOString() || publishedIsoDate.value)
 
 const formattedPublishDate = computed(() =>
   publishedDateObj.value
     ? utcDateFormatter.format(publishedDateObj.value)
-    : "",
-);
+    : '')
 
 const formattedUpdatedDate = computed(() =>
   updatedDateObj.value
     ? shortUtcDateFormatter.format(updatedDateObj.value)
-    : "",
-);
+    : '')
 
 const hasBeenUpdated = computed(() => {
   if (!publishedDateObj.value || !updatedDateObj.value)
-    return false;
-  return updatedDateObj.value.getTime() - publishedDateObj.value.getTime() >= 86_400_000;
-});
+    return false
+  return updatedDateObj.value.getTime() - publishedDateObj.value.getTime() >= 86_400_000
+})
 
-const readingTimeText = computed(() => currentBlog.value?.meta?.readingTime?.text || "");
+const readingTimeText = computed(() => currentBlog.value?.meta?.readingTime?.text || '')
 const wordCountFormatted = computed(() => {
-  const words = currentBlog.value?.meta?.readingTime?.words;
-  if (!words || typeof words !== "number")
-    return "";
-  return `${new Intl.NumberFormat("en-US").format(words)} words`;
-});
+  const words = currentBlog.value?.meta?.readingTime?.words
+  if (!words || typeof words !== 'number')
+    return ''
+  return `${new Intl.NumberFormat('en-US').format(words)} words`
+})
 
 function hasEditorialCaption(caption?: string | null): boolean {
   if (!caption)
-    return false;
-  const trimmed = caption.trim();
-  return trimmed.length > 0 && trimmed !== "Article caption text";
+    return false
+  const trimmed = caption.trim()
+  return trimmed.length > 0 && trimmed !== 'Article caption text'
 }
 
-const carousel = useTemplateRef("carousel");
-const activeIndex = ref(0);
+const carousel = useTemplateRef('carousel')
+const activeIndex = ref(0)
 
 function onSelect(index: number) {
-  activeIndex.value = index;
+  activeIndex.value = index
 }
 
 function selectSlide(index: number) {
-  activeIndex.value = index;
-  carousel.value?.emblaApi?.scrollTo(index);
+  activeIndex.value = index
+  carousel.value?.emblaApi?.scrollTo(index)
 }
 
 // SEO, Social Meta, Schema.org & OG Image
-const siteName = computed(() => runtimeConfig.siteName || "NodeWave");
-const siteUrl = computed(() => (runtimeConfig.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""));
+const siteName = computed(() => runtimeConfig.siteName || 'NodeWave')
+const siteUrl = computed(() => (runtimeConfig.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
 
-const BLOG_TITLE = computed(() => currentBlog.value?.seo?.title || currentBlog.value?.title || "Article Detail");
-const BLOG_DESCRIPTION = computed(() => currentBlog.value?.seo?.description || currentBlog.value?.description || "");
-const BLOG_CANONICAL_URL = computed(() => `${siteUrl.value}${toValue(blogPath)}`);
-const isNoIndex = computed(() => Boolean(currentBlog.value?.seo?.noIndex));
+const BLOG_TITLE = computed(() => currentBlog.value?.seo?.title || currentBlog.value?.title || 'Article Detail')
+const BLOG_DESCRIPTION = computed(() => currentBlog.value?.seo?.description || currentBlog.value?.description || '')
+const BLOG_CANONICAL_URL = computed(() => `${siteUrl.value}${toValue(blogPath)}`)
+const isNoIndex = computed(() => Boolean(currentBlog.value?.seo?.noIndex))
 
 const coverImageUrl = computed(() => {
-  const src = currentBlog.value?.coverImage?.src;
+  const src = currentBlog.value?.coverImage?.src
   if (!src)
-    return `${siteUrl.value}/preview.png`;
-  return src.startsWith("http")
+    return `${siteUrl.value}/preview.png`
+  return src.startsWith('http')
     ? src
-    : `${siteUrl.value}${src}`;
-});
+    : `${siteUrl.value}${src}`
+})
 
 // Sync X-Robots-Tag HTTP header when an article sets seo.noIndex
-useRobotsRule(computed<boolean | string>(() => (isNoIndex.value ? "noindex, nofollow" : true)));
+useRobotsRule(computed<boolean | string>(() => (isNoIndex.value ? 'noindex, nofollow' : true)))
 
 useSeoMeta({
   title: () => BLOG_TITLE.value,
@@ -296,7 +293,7 @@ useSeoMeta({
   publisher: () => siteName.value,
 
   // Open Graph / Facebook (Article overrides)
-  ogType: "article",
+  ogType: 'article',
   ogTitle: () => currentBlog.value?.seo?.ogTitle || BLOG_TITLE.value,
   ogDescription: () => currentBlog.value?.seo?.ogDescription || BLOG_DESCRIPTION.value,
   ogImageAlt: () => currentBlog.value?.coverImage?.alt || BLOG_TITLE.value,
@@ -308,8 +305,8 @@ useSeoMeta({
   // Conditional Indexing Directive
   robots: () =>
     isNoIndex.value
-      ? "noindex, nofollow"
-      : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
 
   // Article Metadata
   articleAuthor: () => [blogAuthor.value?.name || siteName.value],
@@ -317,13 +314,13 @@ useSeoMeta({
   articleModifiedTime: () => modifiedIsoDate.value,
   articleSection: () => categorySlug.value,
   articleTag: () => blogTags.value.map(tag => tag.name),
-});
+})
 
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Blogs", item: "/blogs" },
+      { name: 'Home', item: '/' },
+      { name: 'Blogs', item: '/blogs' },
       ...(currentBlog.value?.category
         ? [
             { name: currentBlog.value.category, item: `/categories/${currentBlog.value.category}` },
@@ -337,47 +334,46 @@ useSchemaOrg([
   }),
 
   defineArticle({
-    "@type": "BlogPosting",
-    "@id": `${BLOG_CANONICAL_URL.value}/#article`,
-    "url": BLOG_CANONICAL_URL.value,
-    "mainEntityOfPage": {
-      "@id": `${BLOG_CANONICAL_URL.value}/#webpage`,
+    '@type': 'BlogPosting',
+    '@id': `${BLOG_CANONICAL_URL.value}/#article`,
+    'url': BLOG_CANONICAL_URL.value,
+    'mainEntityOfPage': {
+      '@id': `${BLOG_CANONICAL_URL.value}/#webpage`,
     },
-    "headline": BLOG_TITLE.value,
-    "description": BLOG_DESCRIPTION.value,
-    "image": coverImageUrl.value,
-    "datePublished": publishedIsoDate.value,
-    "dateModified": modifiedIsoDate.value,
-    "articleSection": [categorySlug.value],
-    "inLanguage": "en-US",
+    'headline': BLOG_TITLE.value,
+    'description': BLOG_DESCRIPTION.value,
+    'image': coverImageUrl.value,
+    'datePublished': publishedIsoDate.value,
+    'dateModified': modifiedIsoDate.value,
+    'articleSection': [categorySlug.value],
+    'inLanguage': 'en-US',
     ...(currentBlog.value?.meta?.readingTime?.words != null
       ? { wordCount: currentBlog.value.meta.readingTime.words }
       : {}),
-    "keywords": blogTags.value.map(t => t.name),
-    "about": currentBlog.value?.description || BLOG_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "author": {
-      "@type": "Person" as const,
-      "name": blogAuthor.value?.name || siteName.value,
+    'keywords': blogTags.value.map(t => t.name),
+    'about': currentBlog.value?.description || BLOG_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'author': {
+      '@type': 'Person' as const,
+      'name': blogAuthor.value?.name || siteName.value,
       ...(blogAuthor.value?.stem
         ? {
-            "@id": `${siteUrl.value}/${blogAuthor.value.stem}/#author`,
-            "url": `${siteUrl.value}/${blogAuthor.value.stem}`,
+            '@id': `${siteUrl.value}/${blogAuthor.value.stem}/#author`,
+            'url': `${siteUrl.value}/${blogAuthor.value.stem}`,
           }
         : {}),
     },
-    "publisher": { "@id": `${siteUrl.value}/#organization` },
+    'publisher': { '@id': `${siteUrl.value}/#organization` },
   }),
-]);
+])
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("BlogPost.takumi", {
+defineOgImage('BlogPost.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
   siteUrl: siteUrl.value,
@@ -387,18 +383,18 @@ defineOgImage("BlogPost.takumi", {
   authorTitle: blogAuthor.value?.title,
   date: publishedDateObj.value
     ? shortUtcDateFormatter.format(publishedDateObj.value)
-    : String(currentBlog.value?.date || ""),
-  updatedDate: hasBeenUpdated.value ? formattedUpdatedDate.value : "",
+    : String(currentBlog.value?.date || ''),
+  updatedDate: hasBeenUpdated.value ? formattedUpdatedDate.value : '',
   readingTime: readingTimeText.value,
   wordCount: wordCountFormatted.value,
   category: categorySlug.value,
-  tags: blogTags.value.map(tag => tag.name).join(", "),
+  tags: blogTags.value.map(tag => tag.name).join(', '),
   featured: Boolean(currentBlog.value?.featured),
   avatar: blogAuthor.value?.avatar?.src,
   backgroundImage: currentBlog.value?.coverImage?.src,
-});
+})
 
-logger.debug("Loaded blog detail page", { slug: slug.value, tagsCount: blogTags.value.length });
+logger.debug('Loaded blog detail page', { slug: slug.value, tagsCount: blogTags.value.length })
 </script>
 
 <template>

@@ -1,19 +1,19 @@
 <script lang="ts" setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref } from 'vue'
 
-const mounted = ref(false);
-const colorMode = useColorMode();
+const mounted = ref(false)
+const colorMode = useColorMode()
 
-const { newTheme, currentIcon, startViewTransition } = useTheme();
-const { addGlobalShortcut } = useKeyboard();
+const { newTheme, currentIcon, startViewTransition } = useTheme()
+const { addGlobalShortcut } = useKeyboard()
 
 onMounted(() => {
-  mounted.value = true;
+  mounted.value = true
 
-  addGlobalShortcut("shift+t", (e: KeyboardEvent) => {
-    startViewTransition(e);
-  });
-});
+  addGlobalShortcut('shift+t', (e: KeyboardEvent) => {
+    startViewTransition(e)
+  })
+})
 </script>
 
 <template>

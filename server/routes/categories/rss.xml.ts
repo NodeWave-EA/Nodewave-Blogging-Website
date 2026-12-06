@@ -1,5 +1,5 @@
-import { generateCategoriesRssFeed } from "#server/utils/rss";
+import { generateCategoriesRssFeed } from '#server/utils/rss'
 
 export default defineEventHandler((event) => {
-  return generateCategoriesRssFeed(event);
-});
+  return generateCategoriesRssFeed(event)
+})

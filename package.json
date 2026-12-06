@@ -23,7 +23,7 @@
     "dev": "nuxt dev",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "lint": "eslint . --fix",
+    "lint": "eslint . --fix --cache --cache-location node_modules/.cache/eslint",
     "typecheck": "nuxt typecheck",
     "prepare": "husky"
   },
@@ -103,6 +103,6 @@
     "vue-demi"
   ],
   "lint-staged": {
-    "*.{js,ts,tsx,vue,mjs,json,md}": "eslint --fix"
+    "*": "eslint --fix"
   }
 }

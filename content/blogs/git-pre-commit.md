@@ -147,7 +147,7 @@ repos:
     hooks:
       - id: commitlint
         stages: [commit-msg]
-        additional_dependencies: ["@commitlint/config-conventional"]
+        additional_dependencies: ['@commitlint/config-conventional']
 
   # 8. JavaScript/TypeScript Formatting (Optional)
   - repo: https://github.com/pre-commit/mirrors-prettier
@@ -163,12 +163,12 @@ Add a commitlint.config.js file to customize your commit message rules:
 
 ```javascript
 module.exports = {
-  extends: ["@commitlint/config-conventional"],
+  extends: ['@commitlint/config-conventional'],
   rules: {
-    "body-max-line-length": [2, "always", 120],
-    "subject-case": [2, "always", "sentence-case"],
+    'body-max-line-length': [2, 'always', 120],
+    'subject-case': [2, 'always', 'sentence-case'],
   },
-};
+}
 ```
 
 Step 3: Activate the Hooks
@@ -270,7 +270,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
       - uses: pre-commit/action@v3.0.1
 ```
 

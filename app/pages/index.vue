@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
 
-import type { BlogType } from "~/types";
+import type { BlogType } from '~/types'
 
 definePageMeta({
-  layout: "default",
-});
+  layout: 'default',
+})
 
-const config = useRuntimeConfig().public;
-const { getFeaturedBlogs, getAllBlogs } = useContent();
-const { logger } = useLogger({ context: "pages/index.vue" });
+const config = useRuntimeConfig().public
+const { getFeaturedBlogs, getAllBlogs } = useContent()
+const { logger } = useLogger({ context: 'pages/index.vue' })
 
-const numberOfFeaturedBlogs = 12;
+const numberOfFeaturedBlogs = 12
 
 const [
   { data: featuredData, pending: featuredPending, error: featuredError },
@@ -22,47 +22,46 @@ const [
 ] = await Promise.all([
   getFeaturedBlogs(numberOfFeaturedBlogs),
   getAllBlogs(numberOfFeaturedBlogs * 2),
-]);
+])
 
 const featuredBlogs = computed<BlogType[]>(() => {
-  const featured = (featuredData.value || []) as BlogType[];
-  const recent = (recentData.value || []) as BlogType[];
+  const featured = (featuredData.value || []) as BlogType[]
+  const recent = (recentData.value || []) as BlogType[]
 
   // Deduplicate recent blogs that are already in the featured list
-  const featuredPaths = new Set(featured.map(blog => blog.path || blog.id || blog.slug));
-  const fallbackRecent = recent.filter(blog => !featuredPaths.has(blog.path || blog.id || blog.slug));
+  const featuredPaths = new Set(featured.map(blog => blog.path || blog.id || blog.slug))
+  const fallbackRecent = recent.filter(blog => !featuredPaths.has(blog.path || blog.id || blog.slug))
 
   // Combine featured posts with recent fallback posts to hit the exact limit
   return [
     ...featured,
     ...fallbackRecent,
-  ].slice(0, numberOfFeaturedBlogs);
-});
+  ].slice(0, numberOfFeaturedBlogs)
+})
 
-const isLoading = computed(() => (featuredPending.value || recentPending.value) && featuredBlogs.value.length === 0);
-const fetchError = computed(() => Boolean(featuredError.value && recentError.value));
+const isLoading = computed(() => (featuredPending.value || recentPending.value) && featuredBlogs.value.length === 0)
+const fetchError = computed(() => Boolean(featuredError.value && recentError.value))
 
-logger.log(`Fetched ${featuredBlogs.value.length} blogs for the homepage preview.`);
+logger.log(`Fetched ${featuredBlogs.value.length} blogs for the homepage preview.`)
 
 const { activeHoverText, startDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 onMounted(() => {
-  startDecryption("Curated Posts & Insights", "home-badge");
-});
+  startDecryption('Curated Posts & Insights', 'home-badge')
+})
 
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const PAGE_TITLE = computed(() => `${siteName.value} — Curated Posts & Engineering Insights`);
+const PAGE_TITLE = computed(() => `${siteName.value} - Curated Posts & Engineering Insights`)
 const PAGE_DESCRIPTION = computed(
-  () => "Explore the latest curated posts, technical articles, and engineering insights from NodeWave. Stay ahead in web development, IoT systems, software architecture, and modern technology.",
-);
-const PAGE_RSS_URL = "/rss.xml";
+  () => 'Explore the latest curated posts, technical articles, and engineering insights from NodeWave. Stay ahead in web development, IoT systems, software architecture, and modern technology.',
+)
+const PAGE_RSS_URL = '/rss.xml'
 
 // Page-Specific Meta & Social Sharing Overrides (site-wide defaults handled by SiteOpenGraph.vue)
 useSeoMeta({
@@ -70,55 +69,54 @@ useSeoMeta({
   description: () => PAGE_DESCRIPTION.value,
   ogTitle: () => PAGE_TITLE.value,
   ogDescription: () => PAGE_DESCRIPTION.value,
-  ogImageAlt: () => `${siteName.value} — Curated Posts & Engineering Insights`,
+  ogImageAlt: () => `${siteName.value} - Curated Posts & Engineering Insights`,
   twitterTitle: () => PAGE_TITLE.value,
   twitterDescription: () => PAGE_DESCRIPTION.value,
-});
+})
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("NuxtSeo.takumi", {
+defineOgImage('NuxtSeo.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
-  tagline: "Smart IoT Solutions",
-  badge: "Curated Posts & Insights",
+  tagline: 'Smart IoT Solutions',
+  badge: 'Curated Posts & Insights',
   siteUrl: siteUrl.value,
   title: PAGE_TITLE.value,
   description: PAGE_DESCRIPTION.value,
-});
+})
 
 // Connected Schema.org Structured Data (Linked to global #website and #organization)
 useSchemaOrg([
   defineWebPage({
-    "@id": `${siteUrl.value}/#webpage`,
-    "url": `${siteUrl.value}/`,
-    "name": () => PAGE_TITLE.value,
-    "description": () => PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": { "@id": `${siteUrl.value}/#organization` },
-    "mainEntity": { "@id": `${siteUrl.value}/#featured-posts` },
-    "inLanguage": "en-US",
+    '@id': `${siteUrl.value}/#webpage`,
+    'url': `${siteUrl.value}/`,
+    'name': () => PAGE_TITLE.value,
+    'description': () => PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': { '@id': `${siteUrl.value}/#organization` },
+    'mainEntity': { '@id': `${siteUrl.value}/#featured-posts` },
+    'inLanguage': 'en-US',
   }),
 
   computed(() => ({
-    "@type": "ItemList" as const,
-    "@id": `${siteUrl.value}/#featured-posts`,
-    "name": "Featured Insights & Articles",
-    "description": "Curated technical articles and featured publications on NodeWave",
-    "numberOfItems": featuredBlogs.value.length,
-    "itemListElement": featuredBlogs.value.map((blog, index) => ({
-      "@type": "ListItem" as const,
-      "position": index + 1,
-      "url": `${siteUrl.value}${blog.path}`,
-      "name": blog.title,
+    '@type': 'ItemList' as const,
+    '@id': `${siteUrl.value}/#featured-posts`,
+    'name': 'Featured Insights & Articles',
+    'description': 'Curated technical articles and featured publications on NodeWave',
+    'numberOfItems': featuredBlogs.value.length,
+    'itemListElement': featuredBlogs.value.map((blog, index) => ({
+      '@type': 'ListItem' as const,
+      'position': index + 1,
+      'url': `${siteUrl.value}${blog.path}`,
+      'name': blog.title,
     })),
   })),
-]);
+])
 </script>
 
 <template>

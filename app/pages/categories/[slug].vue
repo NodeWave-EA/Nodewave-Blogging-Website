@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from "@vueuse/core";
-import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useInfiniteScroll } from '@vueuse/core'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useContent } from "~/composables/content";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useContent } from '~/composables/content'
 
-const route = useRoute();
-const categorySlug = computed(() => String(route.params.slug || ""));
+const route = useRoute()
+const categorySlug = computed(() => String(route.params.slug || ''))
 
-const { getCategoryBySlug, getCategoryBlogs } = useContent();
+const { getCategoryBySlug, getCategoryBlogs } = useContent()
 
-const itemsPerPage = 12;
-const displayLimit = ref(itemsPerPage);
+const itemsPerPage = 12
+const displayLimit = ref(itemsPerPage)
 
 const [
   { data: category, pending: categoryPending, error: categoryError },
@@ -21,54 +21,53 @@ const [
 ] = await Promise.all([
   getCategoryBySlug(categorySlug),
   getCategoryBlogs(categorySlug, displayLimit),
-]);
+])
 
 // Prevent soft-404 indexing when a category slug does not exist
 if (!category.value && !categoryError.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: "Category not found",
+    statusMessage: 'Category not found',
     message: `The category with slug "${categorySlug.value}" could not be found.`,
     fatal: true,
-  });
+  })
 }
 
-const blogs = computed(() => rawBlogs.value || []);
+const blogs = computed(() => rawBlogs.value || [])
 
 const hasMoreContent = computed(() => {
   if (!rawBlogs.value || rawBlogs.value.length === 0)
-    return false;
-  return rawBlogs.value.length >= displayLimit.value;
-});
+    return false
+  return rawBlogs.value.length >= displayLimit.value
+})
 
 useInfiniteScroll(
-  typeof window !== "undefined"
+  typeof window !== 'undefined'
     ? window
     : null,
   () => {
     if (hasMoreContent.value && !blogsPending.value) {
-      displayLimit.value += itemsPerPage;
+      displayLimit.value += itemsPerPage
     }
   },
   {
     distance: 250,
     canLoadMore: () => hasMoreContent.value,
   },
-);
+)
 
-const config = useRuntimeConfig().public;
+const config = useRuntimeConfig().public
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const resolvedSlug = computed(() => category.value?.slug || categorySlug.value);
-const PAGE_TITLE = computed(() => `Browse ${category.value?.name || "Category"} Articles`);
+const resolvedSlug = computed(() => category.value?.slug || categorySlug.value)
+const PAGE_TITLE = computed(() => `Browse ${category.value?.name || 'Category'} Articles`)
 const PAGE_DESCRIPTION = computed(
-  () => category.value?.description || category.value?.meta?.description || `Explore articles and tutorials classified under the ${category.value?.name || "category"} topic.`,
-);
-const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/categories/${resolvedSlug.value}`);
-const CATEGORY_RSS_URL = computed(() => `/categories/${resolvedSlug.value}/rss.xml`);
+  () => category.value?.description || category.value?.meta?.description || `Explore articles and tutorials classified under the ${category.value?.name || 'category'} topic.`,
+)
+const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/categories/${resolvedSlug.value}`)
+const CATEGORY_RSS_URL = computed(() => `/categories/${resolvedSlug.value}/rss.xml`)
 
 // Page-Specific Meta & Social Sharing Overrides
 useSeoMeta({
@@ -76,84 +75,83 @@ useSeoMeta({
   description: () => PAGE_DESCRIPTION.value,
   ogTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   ogDescription: () => PAGE_DESCRIPTION.value,
-  ogImageAlt: () => category.value?.name || "Category Archive",
+  ogImageAlt: () => category.value?.name || 'Category Archive',
   twitterTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   twitterDescription: () => PAGE_DESCRIPTION.value,
-});
+})
 
 useHead({
   link: [
     {
-      rel: "alternate",
-      type: "application/rss+xml",
-      title: () => `${siteName.value} — ${category.value?.name || "Category"} RSS Feed`,
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: () => `${siteName.value} - ${category.value?.name || 'Category'} RSS Feed`,
       href: () => `${PAGE_CANONICAL_URL.value}/rss.xml`,
     },
   ],
-});
+})
 
 // Connected Schema.org Structured Data (CollectionPage + ItemList + Breadcrumbs)
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Categories", item: "/categories" },
+      { name: 'Home', item: '/' },
+      { name: 'Categories', item: '/categories' },
       {
-        name: () => category.value?.name || "Category Archive",
+        name: () => category.value?.name || 'Category Archive',
         item: () => PAGE_CANONICAL_URL.value,
       },
     ],
   }),
 
   {
-    "@type": "CollectionPage",
-    "@id": `${PAGE_CANONICAL_URL.value}/#collectionpage`,
-    "url": PAGE_CANONICAL_URL.value,
-    "name": PAGE_TITLE.value,
-    "description": PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": {
-      "@type": "Thing",
-      "name": category.value?.name,
-      "description": PAGE_DESCRIPTION.value,
+    '@type': 'CollectionPage',
+    '@id': `${PAGE_CANONICAL_URL.value}/#collectionpage`,
+    'url': PAGE_CANONICAL_URL.value,
+    'name': PAGE_TITLE.value,
+    'description': PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': {
+      '@type': 'Thing',
+      'name': category.value?.name,
+      'description': PAGE_DESCRIPTION.value,
     },
-    "mainEntity": { "@id": `${PAGE_CANONICAL_URL.value}/#category-articles` },
-    "inLanguage": "en-US",
+    'mainEntity': { '@id': `${PAGE_CANONICAL_URL.value}/#category-articles` },
+    'inLanguage': 'en-US',
   },
 
   {
-    "@type": "ItemList",
-    "@id": `${PAGE_CANONICAL_URL.value}/#category-articles`,
-    "name": `Articles in ${category.value?.name || "Category"}`,
-    "numberOfItems": blogs.value.length,
-    "itemListElement": blogs.value.map((blog, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "url": `${siteUrl.value}${blog.path}`,
-      "name": blog.title,
+    '@type': 'ItemList',
+    '@id': `${PAGE_CANONICAL_URL.value}/#category-articles`,
+    'name': `Articles in ${category.value?.name || 'Category'}`,
+    'numberOfItems': blogs.value.length,
+    'itemListElement': blogs.value.map((blog, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'url': `${siteUrl.value}${blog.path}`,
+      'name': blog.title,
     })),
   },
-]);
+])
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
 if (category.value) {
-  defineOgImage("Taxonomy.takumi", {
+  defineOgImage('Taxonomy.takumi', {
     colorMode: ogColorMode.value,
     brand: siteName.value,
     siteUrl: siteUrl.value,
     title: category.value.name || PAGE_TITLE.value,
     description: PAGE_DESCRIPTION.value,
-    type: "Category",
+    type: 'Category',
     slug: resolvedSlug.value,
-    accentColor: category.value.color || "",
+    accentColor: category.value.color || '',
     articleCount: blogs.value.length,
-  });
+  })
 }
 </script>
 

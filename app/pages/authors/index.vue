@@ -1,70 +1,69 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from "@vueuse/core";
-import { computed, onMounted, ref } from "vue";
+import { useInfiniteScroll } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
 
-import { siteConfig } from "~/app.meta";
-import RssSubscribeButton from "~/components/ui/rss-subscribe-button.vue";
-import { useContent } from "~/composables/content";
-import { useMatrixDecrypt } from "~/composables/use-matrix-decrypt";
+import { siteConfig } from '~/app.meta'
+import RssSubscribeButton from '~/components/ui/rss-subscribe-button.vue'
+import { useContent } from '~/composables/content'
+import { useMatrixDecrypt } from '~/composables/use-matrix-decrypt'
 
 definePageMeta({
-  title: "Meet Our Contributors",
-});
+  title: 'Meet Our Contributors',
+})
 
-const { getAllAuthors } = useContent();
+const { getAllAuthors } = useContent()
 
-const itemsPerPage = 8;
-const displayLimit = ref(itemsPerPage);
+const itemsPerPage = 8
+const displayLimit = ref(itemsPerPage)
 
-const { data: rawAuthors, pending: authorsPending } = await getAllAuthors(displayLimit);
+const { data: rawAuthors, pending: authorsPending } = await getAllAuthors(displayLimit)
 
-const { logger } = useLogger({ context: "Authors Page" });
-logger.log("Fetched authors data:", { rawAuthors: rawAuthors.value, authorsPending: authorsPending.value });
+const { logger } = useLogger({ context: 'Authors Page' })
+logger.log('Fetched authors data:', { rawAuthors: rawAuthors.value, authorsPending: authorsPending.value })
 
-const enrichedAuthors = computed(() => rawAuthors.value || []);
+const enrichedAuthors = computed(() => rawAuthors.value || [])
 
 const hasMoreContent = computed(() => {
   if (!rawAuthors.value)
-    return false;
-  return rawAuthors.value.length >= displayLimit.value;
-});
+    return false
+  return rawAuthors.value.length >= displayLimit.value
+})
 
 useInfiniteScroll(
-  typeof window !== "undefined"
+  typeof window !== 'undefined'
     ? window
     : null,
   () => {
     if (hasMoreContent.value && !authorsPending.value) {
-      displayLimit.value += itemsPerPage;
+      displayLimit.value += itemsPerPage
     }
   },
   {
     distance: 250,
     canLoadMore: () => hasMoreContent.value,
   },
-);
+)
 
 const { activeHoverText, startDecryption, clearDecryption } = useMatrixDecrypt({
   speed: 25,
   revealStep: 0.35,
-});
+})
 
 onMounted(() => {
-  startDecryption("Editorial Roster", "authors-badge");
-});
+  startDecryption('Editorial Roster', 'authors-badge')
+})
 
-const config = useRuntimeConfig().public;
+const config = useRuntimeConfig().public
 const siteUrl = computed(() =>
-  (config.siteUrl || "https://nodewaveblog.vercel.app").replace(/\/$/, ""),
-);
-const siteName = computed(() => config.siteName || siteConfig.name || "NodeWave");
+  (config.siteUrl || 'https://nodewaveblog.vercel.app').replace(/\/$/, ''))
+const siteName = computed(() => config.siteName || siteConfig.name || 'NodeWave')
 
-const PAGE_TITLE = computed(() => "Meet Our Contributors");
+const PAGE_TITLE = computed(() => 'Meet Our Contributors')
 const PAGE_DESCRIPTION = computed(
-  () => "Discover the dedicated developers, tech enthusiasts, and systems architects building our knowledge database. Explore their profiles and dive into their engineering insights.",
-);
-const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/authors`);
-const PAGE_RSS_URL = "/authors/rss.xml";
+  () => 'Discover the dedicated developers, tech enthusiasts, and systems architects building our knowledge database. Explore their profiles and dive into their engineering insights.',
+)
+const PAGE_CANONICAL_URL = computed(() => `${siteUrl.value}/authors`)
+const PAGE_RSS_URL = '/authors/rss.xml'
 
 // Page-Specific Meta & Social Sharing Overrides
 useSeoMeta({
@@ -75,70 +74,69 @@ useSeoMeta({
   ogImageAlt: () => `${siteName.value} Contributors & Authors`,
   twitterTitle: () => `${PAGE_TITLE.value} · ${siteName.value}`,
   twitterDescription: () => PAGE_DESCRIPTION.value,
-});
+})
 
 useHead({
   link: [
     {
-      rel: "alternate",
-      type: "application/rss+xml",
-      title: () => `${siteName.value} — Authors RSS Feed`,
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: () => `${siteName.value} - Authors RSS Feed`,
       href: () => `${PAGE_CANONICAL_URL.value}/rss.xml`,
     },
   ],
-});
+})
 
-const colorMode = useColorMode();
-const ogColorMode = computed<"light" | "dark">(() =>
-  colorMode.value === "light"
-    ? "light"
-    : "dark",
-);
+const colorMode = useColorMode()
+const ogColorMode = computed<'light' | 'dark'>(() =>
+  colorMode.value === 'light'
+    ? 'light'
+    : 'dark')
 
-defineOgImage("NuxtSeo.takumi", {
+defineOgImage('NuxtSeo.takumi', {
   colorMode: ogColorMode.value,
   brand: siteName.value,
-  tagline: "Engineering & Insights",
-  badge: "Editorial Roster",
+  tagline: 'Engineering & Insights',
+  badge: 'Editorial Roster',
   siteUrl: siteUrl.value,
   title: PAGE_TITLE.value,
   description: PAGE_DESCRIPTION.value,
-});
+})
 
 // Connected Schema.org Structured Data (CollectionPage + ItemList + Breadcrumbs)
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: "Home", item: "/" },
-      { name: "Authors", item: PAGE_CANONICAL_URL.value },
+      { name: 'Home', item: '/' },
+      { name: 'Authors', item: PAGE_CANONICAL_URL.value },
     ],
   }),
 
   {
-    "@type": "CollectionPage",
-    "@id": `${PAGE_CANONICAL_URL.value}/#collectionpage`,
-    "url": PAGE_CANONICAL_URL.value,
-    "name": PAGE_TITLE.value,
-    "description": PAGE_DESCRIPTION.value,
-    "isPartOf": { "@id": `${siteUrl.value}/#website` },
-    "about": { "@id": `${siteUrl.value}/#organization` },
-    "mainEntity": { "@id": `${PAGE_CANONICAL_URL.value}/#authors-list` },
-    "inLanguage": "en-US",
+    '@type': 'CollectionPage',
+    '@id': `${PAGE_CANONICAL_URL.value}/#collectionpage`,
+    'url': PAGE_CANONICAL_URL.value,
+    'name': PAGE_TITLE.value,
+    'description': PAGE_DESCRIPTION.value,
+    'isPartOf': { '@id': `${siteUrl.value}/#website` },
+    'about': { '@id': `${siteUrl.value}/#organization` },
+    'mainEntity': { '@id': `${PAGE_CANONICAL_URL.value}/#authors-list` },
+    'inLanguage': 'en-US',
   },
 
   {
-    "@type": "ItemList",
-    "@id": `${PAGE_CANONICAL_URL.value}/#authors-list`,
-    "name": "NodeWave Contributors & Authors",
-    "numberOfItems": enrichedAuthors.value.length,
-    "itemListElement": enrichedAuthors.value.map((author, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "url": `${siteUrl.value}/authors/${author.slug}`,
-      "name": author.name,
+    '@type': 'ItemList',
+    '@id': `${PAGE_CANONICAL_URL.value}/#authors-list`,
+    'name': 'NodeWave Contributors & Authors',
+    'numberOfItems': enrichedAuthors.value.length,
+    'itemListElement': enrichedAuthors.value.map((author, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'url': `${siteUrl.value}/authors/${author.slug}`,
+      'name': author.name,
     })),
   },
-]);
+])
 </script>
 
 <template>
@@ -153,7 +151,7 @@ useSchemaOrg([
       <UPageHeader
         class="mb-12 min-w-0"
         :ui="{
-          title: 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-neutral-900 dark:text-white leading-[1.1] break-words',
+          title: 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-neutral-900 dark:text-white leading-[1.1] wrap-break-word',
           description: 'text-sm sm:text-base md:text-lg text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed',
         }"
       >

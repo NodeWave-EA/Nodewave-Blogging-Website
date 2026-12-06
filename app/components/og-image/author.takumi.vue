@@ -1,118 +1,115 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed } from 'vue'
 
 type AuthorOgImageProps = {
-  brand?: string;
-  siteUrl?: string;
-  colorMode?: "light" | "dark";
-  name?: string;
-  role?: string;
-  companyName?: string;
-  companyRole?: string;
-  bio?: string;
-  slug?: string;
-  avatar?: string;
-  articleCount?: number;
-  width?: number;
-  height?: number;
-};
+  brand?: string
+  siteUrl?: string
+  colorMode?: 'light' | 'dark'
+  name?: string
+  role?: string
+  companyName?: string
+  companyRole?: string
+  bio?: string
+  slug?: string
+  avatar?: string
+  articleCount?: number
+  width?: number
+  height?: number
+}
 
 const props = withDefaults(defineProps<AuthorOgImageProps>(), {
-  brand: "NodeWave",
-  siteUrl: "nodewaveblog.vercel.app",
-  colorMode: "dark",
-  name: "Author Name",
-  role: "Writer & Developer",
-  companyName: "",
-  companyRole: "",
-  bio: "",
-  slug: "",
+  brand: 'NodeWave',
+  siteUrl: 'nodewaveblog.vercel.app',
+  colorMode: 'dark',
+  name: 'Author Name',
+  role: 'Writer & Developer',
+  companyName: '',
+  companyRole: '',
+  bio: '',
+  slug: '',
   avatar: undefined,
   articleCount: 0,
   width: 1200,
   height: 630,
-});
+})
 
-const isDark = computed(() => props.colorMode === "dark");
+const isDark = computed(() => props.colorMode === 'dark')
 
 const palette = computed(() =>
   isDark.value
     ? {
-        bg: "#0a1615",
-        surface: "#112422",
-        surfaceElevated: "rgba(17, 36, 34, 0.85)",
-        border: "#1a3330",
-        text: "#fafafa",
-        muted: "#d4d4d8",
-        subtle: "#a1a1aa",
-        primary: "#2dd4bf",
-        primarySoft: "rgba(20, 184, 166, 0.14)",
-        primaryBorder: "rgba(45, 212, 191, 0.3)",
-        gridLine: "rgba(255, 255, 255, 0.035)",
-        gradStart: "#2dd4bf",
-        gradMid: "#14b8a6",
-        gradEnd: "#0d9488",
+        bg: '#0a1615',
+        surface: '#112422',
+        surfaceElevated: 'rgba(17, 36, 34, 0.85)',
+        border: '#1a3330',
+        text: '#fafafa',
+        muted: '#d4d4d8',
+        subtle: '#a1a1aa',
+        primary: '#2dd4bf',
+        primarySoft: 'rgba(20, 184, 166, 0.14)',
+        primaryBorder: 'rgba(45, 212, 191, 0.3)',
+        gridLine: 'rgba(255, 255, 255, 0.035)',
+        gradStart: '#2dd4bf',
+        gradMid: '#14b8a6',
+        gradEnd: '#0d9488',
       }
     : {
-        bg: "#eae4d7",
-        surface: "#e4ddd0",
-        surfaceElevated: "rgba(228, 221, 208, 0.85)",
-        border: "#d5cec0",
-        text: "#18181b",
-        muted: "#3f3f46",
-        subtle: "#52525b",
-        primary: "#0d9488",
-        primarySoft: "rgba(13, 148, 136, 0.11)",
-        primaryBorder: "rgba(13, 148, 136, 0.28)",
-        gridLine: "rgba(0, 0, 0, 0.04)",
-        gradStart: "#14b8a6",
-        gradMid: "#0d9488",
-        gradEnd: "#0f766e",
-      },
-);
+        bg: '#eae4d7',
+        surface: '#e4ddd0',
+        surfaceElevated: 'rgba(228, 221, 208, 0.85)',
+        border: '#d5cec0',
+        text: '#18181b',
+        muted: '#3f3f46',
+        subtle: '#52525b',
+        primary: '#0d9488',
+        primarySoft: 'rgba(13, 148, 136, 0.11)',
+        primaryBorder: 'rgba(13, 148, 136, 0.28)',
+        gridLine: 'rgba(0, 0, 0, 0.04)',
+        gradStart: '#14b8a6',
+        gradMid: '#0d9488',
+        gradEnd: '#0f766e',
+      })
 
 const nameFontSize = computed(() => {
-  const len = props.name?.length || 0;
+  const len = props.name?.length || 0
   if (len > 28)
-    return "44px";
+    return '44px'
   if (len > 20)
-    return "52px";
-  return "60px";
-});
+    return '52px'
+  return '60px'
+})
 
 const truncatedBio = computed(() => {
-  const text = props.bio?.trim() || "";
+  const text = props.bio?.trim() || ''
   if (!text)
-    return "";
+    return ''
   return text.length > 165
     ? `${text.slice(0, 162).trimEnd()}...`
-    : text;
-});
+    : text
+})
 
 const companyLabel = computed(() => {
   if (!props.companyName)
-    return "";
+    return ''
   return props.companyRole
     ? `${props.companyRole} @ ${props.companyName}`
-    : props.companyName;
-});
+    : props.companyName
+})
 
 const articleCountLabel = computed(() => {
-  const count = Number(props.articleCount) || 0;
+  const count = Number(props.articleCount) || 0
   if (count <= 0)
-    return "";
+    return ''
   return `${count} ${count === 1
-    ? "Published Article"
-    : "Published Articles"}`;
-});
+    ? 'Published Article'
+    : 'Published Articles'}`
+})
 
 const cleanHost = computed(() =>
-  props.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-);
+  props.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))
 
 const authorInitial = computed(() =>
-  (props.name?.trim().charAt(0) || "N").toUpperCase(),
-);
+  (props.name?.trim().charAt(0) || 'N').toUpperCase())
 </script>
 
 <template>

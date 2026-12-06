@@ -1,137 +1,134 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed } from 'vue'
 
 type BlogOgImageProps = {
-  brand?: string;
-  siteUrl?: string;
-  colorMode?: "light" | "dark";
-  title?: string;
-  description?: string;
-  author?: string;
-  authorTitle?: string;
-  date?: string;
-  updatedDate?: string;
-  readingTime?: string;
-  wordCount?: string;
-  category?: string;
-  tags?: string[] | string;
-  featured?: boolean;
-  avatar?: string;
-  backgroundImage?: string;
-  width?: number;
-  height?: number;
-};
+  brand?: string
+  siteUrl?: string
+  colorMode?: 'light' | 'dark'
+  title?: string
+  description?: string
+  author?: string
+  authorTitle?: string
+  date?: string
+  updatedDate?: string
+  readingTime?: string
+  wordCount?: string
+  category?: string
+  tags?: string[] | string
+  featured?: boolean
+  avatar?: string
+  backgroundImage?: string
+  width?: number
+  height?: number
+}
 
 const props = withDefaults(defineProps<BlogOgImageProps>(), {
-  brand: "NodeWave",
-  siteUrl: "nodewaveblog.vercel.app",
-  colorMode: "dark",
-  title: "Blog Post Title",
-  description: "",
-  author: "NodeWave Editorial",
-  authorTitle: "",
-  date: "",
-  updatedDate: "",
-  readingTime: "5 min read",
-  wordCount: "",
-  category: "Engineering",
+  brand: 'NodeWave',
+  siteUrl: 'nodewaveblog.vercel.app',
+  colorMode: 'dark',
+  title: 'Blog Post Title',
+  description: '',
+  author: 'NodeWave Editorial',
+  authorTitle: '',
+  date: '',
+  updatedDate: '',
+  readingTime: '5 min read',
+  wordCount: '',
+  category: 'Engineering',
   tags: () => [],
   featured: false,
   avatar: undefined,
   backgroundImage: undefined,
   width: 1200,
   height: 630,
-});
+})
 
-const isDark = computed(() => props.colorMode === "dark");
+const isDark = computed(() => props.colorMode === 'dark')
 
 const palette = computed(() =>
   isDark.value
     ? {
-        bg: "#0a1615",
-        surface: "#112422",
-        surfaceElevated: "rgba(17, 36, 34, 0.85)",
-        border: "#1a3330",
-        text: "#fafafa",
-        muted: "#d4d4d8",
-        subtle: "#a1a1aa",
-        primary: "#2dd4bf",
-        primarySoft: "rgba(20, 184, 166, 0.14)",
-        primaryBorder: "rgba(45, 212, 191, 0.3)",
-        amber: "#fbbf24",
-        amberSoft: "rgba(245, 158, 11, 0.14)",
-        amberBorder: "rgba(245, 158, 11, 0.32)",
-        gridLine: "rgba(255, 255, 255, 0.035)",
+        bg: '#0a1615',
+        surface: '#112422',
+        surfaceElevated: 'rgba(17, 36, 34, 0.85)',
+        border: '#1a3330',
+        text: '#fafafa',
+        muted: '#d4d4d8',
+        subtle: '#a1a1aa',
+        primary: '#2dd4bf',
+        primarySoft: 'rgba(20, 184, 166, 0.14)',
+        primaryBorder: 'rgba(45, 212, 191, 0.3)',
+        amber: '#fbbf24',
+        amberSoft: 'rgba(245, 158, 11, 0.14)',
+        amberBorder: 'rgba(245, 158, 11, 0.32)',
+        gridLine: 'rgba(255, 255, 255, 0.035)',
         scrimGradient:
-        "linear-gradient(105deg, rgba(10, 22, 21, 0.96) 0%, rgba(10, 22, 21, 0.92) 60%, rgba(10, 22, 21, 0.84) 100%)",
-        gradStart: "#2dd4bf",
-        gradMid: "#14b8a6",
-        gradEnd: "#0d9488",
+        'linear-gradient(105deg, rgba(10, 22, 21, 0.96) 0%, rgba(10, 22, 21, 0.92) 60%, rgba(10, 22, 21, 0.84) 100%)',
+        gradStart: '#2dd4bf',
+        gradMid: '#14b8a6',
+        gradEnd: '#0d9488',
       }
     : {
-        bg: "#eae4d7",
-        surface: "#e4ddd0",
-        surfaceElevated: "rgba(228, 221, 208, 0.85)",
-        border: "#d5cec0",
-        text: "#18181b",
-        muted: "#3f3f46",
-        subtle: "#52525b",
-        primary: "#0d9488",
-        primarySoft: "rgba(13, 148, 136, 0.11)",
-        primaryBorder: "rgba(13, 148, 136, 0.28)",
-        amber: "#b45309",
-        amberSoft: "rgba(245, 158, 11, 0.14)",
-        amberBorder: "rgba(217, 119, 6, 0.3)",
-        gridLine: "rgba(0, 0, 0, 0.04)",
+        bg: '#eae4d7',
+        surface: '#e4ddd0',
+        surfaceElevated: 'rgba(228, 221, 208, 0.85)',
+        border: '#d5cec0',
+        text: '#18181b',
+        muted: '#3f3f46',
+        subtle: '#52525b',
+        primary: '#0d9488',
+        primarySoft: 'rgba(13, 148, 136, 0.11)',
+        primaryBorder: 'rgba(13, 148, 136, 0.28)',
+        amber: '#b45309',
+        amberSoft: 'rgba(245, 158, 11, 0.14)',
+        amberBorder: 'rgba(217, 119, 6, 0.3)',
+        gridLine: 'rgba(0, 0, 0, 0.04)',
         scrimGradient:
-        "linear-gradient(105deg, rgba(234, 228, 215, 0.96) 0%, rgba(234, 228, 215, 0.92) 60%, rgba(234, 228, 215, 0.85) 100%)",
-        gradStart: "#14b8a6",
-        gradMid: "#0d9488",
-        gradEnd: "#0f766e",
-      },
-);
+        'linear-gradient(105deg, rgba(234, 228, 215, 0.96) 0%, rgba(234, 228, 215, 0.92) 60%, rgba(234, 228, 215, 0.85) 100%)',
+        gradStart: '#14b8a6',
+        gradMid: '#0d9488',
+        gradEnd: '#0f766e',
+      })
 
 const titleFontSize = computed(() => {
-  const len = props.title?.length || 0;
+  const len = props.title?.length || 0
   if (len > 90)
-    return "40px";
+    return '40px'
   if (len > 65)
-    return "46px";
+    return '46px'
   if (len > 42)
-    return "52px";
-  return "58px";
-});
+    return '52px'
+  return '58px'
+})
 
 const truncatedDescription = computed(() => {
-  const text = props.description?.trim() || "";
+  const text = props.description?.trim() || ''
   if (!text)
-    return "";
+    return ''
   return text.length > 145
     ? `${text.slice(0, 142).trimEnd()}...`
-    : text;
-});
+    : text
+})
 
 const allTags = computed(() => {
   if (!props.tags)
-    return [];
+    return []
   return Array.isArray(props.tags)
     ? props.tags.filter(Boolean)
     : String(props.tags)
-        .split(",")
+        .split(',')
         .map(tag => tag.trim())
-        .filter(Boolean);
-});
+        .filter(Boolean)
+})
 
-const visibleTags = computed(() => allTags.value.slice(0, 3));
-const remainingTagsCount = computed(() => Math.max(0, allTags.value.length - 3));
+const visibleTags = computed(() => allTags.value.slice(0, 3))
+const remainingTagsCount = computed(() => Math.max(0, allTags.value.length - 3))
 
 const cleanHost = computed(() =>
-  props.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-);
+  props.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))
 
 const authorInitial = computed(() =>
-  (props.author?.trim().charAt(0) || "N").toUpperCase(),
-);
+  (props.author?.trim().charAt(0) || 'N').toUpperCase())
 </script>
 
 <template>
